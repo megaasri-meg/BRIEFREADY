@@ -1,168 +1,193 @@
 # BRIEFREADY – Database Schema Documentation
 
-## 1. Database Overview
+## 1. Overview
 
-BRIEFREADY uses PostgreSQL through Supabase.
+BRIEFREADY uses Supabase PostgreSQL as its primary database.
 
-The database stores project information, extracted requirements, deliverables, clarification questions, client responses and generated project briefs.
+The database stores project requests, extracted requirements, deliverables, clarification questions, client questionnaires, client responses and generated project briefs.
 
-Supabase Authentication manages user identities, while PostgreSQL Row Level Security (RLS) protects project data.
+The database is designed with relational integrity, ownership-based access control and Row Level Security (RLS).
 
 ## 2. Database Tables
 
-### 2.1 projects
+The database contains eight main tables.
 
-Stores projects submitted by authenticated users.
+| No. | Table | Purpose |
+|---|---|---|
+| 1 | projects | Stores project information and original client requests. |
+| 2 | requirements | Stores extracted and classified project requirements. |
+| 3 | deliverables | Stores project deliverables and their completion status. |
+| 4 | clarification_questions | Stores questions generated for unclear or missing requirements. |
+| 5 | questionnaires | Stores shareable client questionnaires. |
+| 6 | questionnaire_questions | Connects clarification questions with questionnaires. |
+| 7 | client_responses | Stores answers submitted by clients. |
+| 8 | project_briefs | Stores generated project briefs and their versions. |
 
-- project_id: Unique project identifier.
-- owner_id: References the authenticated Supabase user.
-- project_name: Name of the project.
-- original_request: Original client request.
-- project_overview: Generated project overview.
-- analysis_status: PENDING, COMPLETED or FAILED.
-- created_at: Project creation timestamp.
-- updated_at: Last modification timestamp.
+## 3. Table Relationships
 
-### 2.2 requirements
-
-Stores requirements extracted from the original client request.
-
-- requirement_id: Unique requirement identifier.
-- project_id: Associated project.
-- requirement_name: Requirement title.
-- category: Requirement category.
-- description: Requirement explanation.
-- status: CONFIRMED, UNCLEAR or MISSING.
-- priority: HIGH, MEDIUM or LOW.
-- evidence: Supporting text from the original request.
-- classification_reason: Explanation of the classification.
-- created_at: Creation timestamp.
-- updated_at: Last modification timestamp.
-
-Important: A requirement must have supporting evidence before it can be classified as CONFIRMED.
-
-### 2.3 deliverables
-
-Stores project deliverables and checklist items.
-
-- deliverable_id: Unique identifier.
-- project_id: Associated project.
-- requirement_id: Related requirement.
-- title: Deliverable title.
-- description: Deliverable description.
-- confirmation_status: CONFIRMED or TO_BE_CONFIRMED.
-- completion_status: NOT_STARTED, IN_PROGRESS or COMPLETED.
-- created_at: Creation timestamp.
-
-### 2.4 clarification_questions
-
-Stores AI-generated questions for unresolved requirements.
-
-- question_id: Unique identifier.
-- project_id: Associated project.
-- requirement_id: Related requirement.
-- question_text: Question for the client.
-- purpose: Reason for asking the question.
-- priority: HIGH, MEDIUM or LOW.
-- created_at: Creation timestamp.
-
-### 2.5 questionnaires
-
-Stores questionnaires shared with clients.
-
-- questionnaire_id: Unique identifier.
-- project_id: Associated project.
-- title: Questionnaire title.
-- share_token_hash: Secure hash of the sharing token.
-- is_active: Questionnaire availability.
-- expires_at: Expiration timestamp.
-- created_at: Creation timestamp.
-
-### 2.6 questionnaire_questions
-
-Connects clarification questions to questionnaires.
-
-- questionnaire_question_id: Unique identifier.
-- questionnaire_id: Associated questionnaire.
-- question_id: Associated clarification question.
-- created_at: Creation timestamp.
-
-### 2.7 client_responses
-
-Stores answers submitted by clients.
-
-- response_id: Unique identifier.
-- questionnaire_question_id: Associated questionnaire question.
-- answer: Client's response.
-- submitted_at: Submission timestamp.
-
-### 2.8 project_briefs
-
-Stores generated project briefs and their revision history.
-
-- brief_id: Unique identifier.
-- project_id: Associated project.
-- version_number: Brief version.
-- brief_content: Structured JSONB document.
-- created_at: Creation timestamp.
-- updated_at: Last modification timestamp.
-
-## 3. Database Relationships
-
-- One user can own multiple projects.
 - One project can contain multiple requirements.
 - One project can contain multiple deliverables.
 - One project can contain multiple clarification questions.
 - One project can have multiple questionnaires.
-- One questionnaire can contain multiple questions.
-- Client responses are associated with questionnaire questions.
-- One project can have multiple versions of its project brief.
+- One questionnaire can contain multiple clarification questions.
+- One questionnaire question can have multiple stored responses.
+- One project can have multiple versions of its generated brief.
 
-## 4. Authentication and Security
+The database uses UUID primary keys and foreign keys to maintain relationships.
 
-Supabase Authentication manages registration and login.
+Composite foreign keys ensure that requirements, questionnaires and clarification questions cannot be incorrectly linked across different projects.
 
-The projects table references auth.users through owner_id.
+## 4. Requirement Classification
 
-Row Level Security is enabled on all eight application tables.
+Each extracted requirement has a classification status.
 
-Authenticated users can access records belonging to their own projects through the configured RLS policies.
+| Status | Meaning |
+|---|---|
+| CONFIRMED | Explicitly stated in the original client request. |
+| UNCLEAR | Mentioned but insufficiently explained. |
+| MISSING | A relevant project-critical detail that has not been provided. |
 
-The Flask backend must independently verify authentication and project ownership.
+Confirmed requirements must include supporting evidence from the original request.
 
-The Supabase service-role key must only be used on the backend and must never be exposed in frontend code or committed to GitHub.
+Each requirement can also have a priority:
 
-Client questionnaire submissions must be processed through a controlled backend endpoint.
+- HIGH
+- MEDIUM
+- LOW
 
-## 5. Database Automation
+## 5. Project Analysis Status
 
-The database includes an update_updated_at() PostgreSQL function.
+The projects table maintains the analysis status.
 
-Triggers automatically update the updated_at field when records in the following tables are modified:
+| Status | Meaning |
+|---|---|
+| PENDING | Project request is waiting for analysis. |
+| COMPLETED | Analysis has finished successfully. |
+| FAILED | Analysis encountered an error. |
+
+## 6. Deliverable Tracking
+
+Each deliverable contains:
+
+**Confirmation status**
+- CONFIRMED
+- TO_BE_CONFIRMED
+
+**Completion status**
+- NOT_STARTED
+- IN_PROGRESS
+- COMPLETED
+
+This allows the system to distinguish between a deliverable that has been agreed upon and one that has actually been completed.
+
+## 7. Project Brief Versioning
+
+The project_briefs table stores generated project briefs in JSONB format.
+
+Each brief contains:
+- Project ID
+- Version number
+- Brief content
+- Creation timestamp
+- Last updated timestamp
+
+A unique constraint on project ID and version number prevents duplicate versions for the same project.
+
+## 8. Database Security
+
+BRIEFREADY uses Supabase Row Level Security (RLS).
+
+RLS is enabled on all eight application tables.
+
+Authenticated users can access only the records associated with projects they own.
+
+The projects table checks ownership using:
+
+`auth.uid() = owner_id`
+
+Child tables verify project ownership through their relationship with the projects table.
+
+The database permissions follow the principle of least privilege:
+
+| Role | Permissions |
+|---|---|
+| anon | No direct table privileges |
+| authenticated | SELECT, INSERT, UPDATE, DELETE |
+
+TRUNCATE, REFERENCES and TRIGGER privileges are revoked from the authenticated role.
+
+Public client questionnaire submissions are intended to be handled through a controlled Flask backend endpoint rather than unrestricted anonymous database access.
+
+The backend must validate questionnaire tokens, expiration, active status and project ownership where applicable.
+
+## 9. Database Indexes
+
+Indexes are created to improve query performance.
+
+Important indexed columns include:
+- projects.owner_id
+- requirements.project_id
+- requirements.status
+- deliverables.project_id
+- clarification_questions.project_id
+- questionnaires.project_id
+- questionnaire_questions relationship columns
+- client_responses.questionnaire_question_id
+- project_briefs.project_id
+
+## 10. Timestamp Management
+
+The database uses a PostgreSQL trigger function named:
+
+`public.update_updated_at()`
+
+It automatically updates the updated_at timestamp when records are modified in:
 
 - projects
 - requirements
 - project_briefs
 
-## 6. Backend Integration Requirements
+## 11. Database Security Testing
 
-The backend developer should:
+Two Supabase test accounts were created to verify ownership-based access restrictions.
 
-1. Integrate Supabase Authentication.
-2. Verify authenticated users on protected API endpoints.
-3. Verify project ownership before accessing project data.
-4. Store extracted requirements with their evidence and classification.
-5. Generate deliverables and clarification questions.
-6. Manage questionnaire creation and client responses.
-7. Generate and maintain project brief versions.
-8. Never mark ambiguous client answers as confirmed automatically.
+The following tests were performed using simulated authenticated-user contexts in the Supabase SQL Editor:
 
-## 7. Technology
+| Test | Result |
+|---|---|
+| User A creates their own project | PASS |
+| User B attempts to view User A's project | PASS |
+| User A attempts to create a project owned by User B | PASS |
+| User B attempts to insert a requirement into User A's project | PASS |
+| User B attempts to view User A's requirements | PASS |
+| User B attempts to insert a deliverable into User A's project | PASS |
+| User B attempts to insert clarification questions into User A's project | PASS |
+| User B attempts to create a questionnaire for User A's project | PASS |
+| User B attempts to create a project brief for User A's project | PASS |
+| User B attempts to insert questionnaire-question relationships | PASS |
+| User B attempts to insert client responses | PASS |
 
-- Database: PostgreSQL
-- Database Platform: Supabase
-- Authentication: Supabase Auth
-- Database Security: Row Level Security
-- Structured Brief Storage: JSONB
-- Backend Framework: Python Flask
-- AI Integration: Gemini API
+These tests verify the policies under simulated authenticated-user contexts. Testing with real Supabase authentication tokens and reviewing backend authorization are still required.
+
+## 12. Main Database File
+
+The complete database definition is maintained in:
+
+`database/schema.sql`
+
+It contains:
+- Table definitions
+- Primary and foreign keys
+- Constraints
+- Indexes
+- RLS policies
+- Table permissions
+- Timestamp functions and triggers
+
+This file serves as the database setup reference for the development team.
+
+---
+
+**Project:** BRIEFREADY  
+**Database:** Supabase PostgreSQL  
+**Version:** Initial database schema
