@@ -17,6 +17,7 @@ CREATE TABLE public.projects (
     project_name VARCHAR(255) NOT NULL,
     original_request TEXT NOT NULL,
     project_overview TEXT,
+    developer_suggestions JSONB NOT NULL DEFAULT '[]'::jsonb,
 
     analysis_status VARCHAR(30) NOT NULL DEFAULT 'PENDING'
         CHECK (analysis_status IN ('PENDING', 'COMPLETED', 'FAILED')),

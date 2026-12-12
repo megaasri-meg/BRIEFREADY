@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Project | BRIEFREADY</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="project-input-page">
+
+    <header class="dashboard-navbar">
+        <a href="dashboard.html" class="logo">BRIEFREADY.</a>
+        <a href="dashboard.html" class="back-home">← Dashboard</a>
+    </header>
+
+    <main class="project-input-container">
+
+        <div class="project-input-heading">
+            <p class="welcome-label">NEW PROJECT</p>
+
+            <h1>Let's understand your idea.</h1>
+
+            <p>
+                Share the project details you have.
+                BRIEFREADY will help identify what is clear
+                and what needs clarification.
+            </p>
+        </div>
+
+        <form id="projectForm">
+
+            <div class="form-group">
+                <label for="projectName">Project Name</label>
+
+                <input
+                    type="text"
+                    id="projectName"
+                    name="projectName"
+                    placeholder="e.g. E-commerce Website"
+                    maxlength="255"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="projectDescription">
+                    Project Requirements
+                </label>
+
+                <textarea
+                    id="projectDescription"
+                    name="projectDescription"
+                    rows="9"
+                    maxlength="20000"
+                    placeholder="Describe your project requirements here. Include any information shared by your client, such as expected features, deliverables, deadlines or constraints..."
+                    required
+                ></textarea>
+
+                <small>
+                    Don't worry if some details are missing.
+                    BRIEFREADY will help identify them.
+                </small>
+            </div>
+
+            <div class="project-form-actions">
+
+                <a href="dashboard.html" class="cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="auth-button">
+                    Analyse Requirements →
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <script src="js/config.js"></script>
+<script src="js/input.js"></script>
+
+</body>
+</html>

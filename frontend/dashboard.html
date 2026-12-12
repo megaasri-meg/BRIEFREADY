@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head>     <meta charset="UTF-8">     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dashboard | BRIEFREADY</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+</head>
+
+<body>
+
+
+<header class="dashboard-navbar">
+    <a href="index.html" class="logo">BRIEFREADY.</a>
+
+    <button class="logout-button" id="logoutButton">
+        Log Out
+    </button>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section">
+        <p class="welcome-label">YOUR WORKSPACE</p>
+
+        <h1 id="welcomeHeading">Welcome back.</h1>
+
+        <p>
+            Every great project begins with a clear understanding.
+            Let's get started.
+        </p>
+
+        <a href="input.html" class="primary-button">
+            + Create New Project
+        </a>
+    </section>
+
+    <section class="projects-section">
+
+        <div class="projects-heading">
+            <div>
+                <h2>My Projects</h2>
+                <p>Your saved projects will appear here.</p>
+            </div>
+        </div>
+
+        <!-- Loading Message -->
+        <p id="loadingProjects" class="loading-projects">
+            Loading your projects...
+        </p>
+
+        <!-- Dynamic Project Cards -->
+        <div id="projectsList" class="projects-list" hidden>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-projects" id="emptyProjects" hidden>
+
+            <div class="empty-icon">+</div>
+
+            <h3>No projects yet</h3>
+
+            <p>
+                Start by creating your first project
+                and turning your ideas into clear requirements.
+            </p>
+
+            <a href="input.html" class="secondary-button">
+                Create Your First Project
+            </a>
+
+        </div>
+
+        <!-- Error Message -->
+        <div id="projectsError" class="empty-projects" hidden>
+            <h3>Unable to load projects</h3>
+            <p id="projectsErrorMessage">
+                Please try again.
+            </p>
+            <button type="button" class="secondary-button" id="retryProjects">
+                Try Again
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/dashboard.js"></script>
+
+
+</body> </html>

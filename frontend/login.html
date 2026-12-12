@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | BRIEFREADY</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-brand">
+            <a href="index.html" class="logo">BRIEFREADY.</a>
+
+            <div>
+                <h1>Welcome back.</h1>
+                <p>
+                    Turn unclear ideas into clear requirements.
+                    Start where clarity begins.
+                </p>
+            </div>
+
+            <span class="brand-caption">LESS ASSUMPTION. MORE CLARITY.</span>
+        </section>
+
+        <section class="auth-form-section">
+
+            <div class="auth-form">
+
+                <h2>Log in</h2>
+                <p class="form-description">
+                    Enter your details to access your account.
+                </p>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="auth-button">
+                        Log In
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="register.html">Create an account</a>
+                </p>
+
+                <a href="index.html" class="back-home">
+                    ← Back to home
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+<script src="js/auth.js"></script>
+</body>
+</html>

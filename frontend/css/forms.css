@@ -1,0 +1,251 @@
+/* LOGIN PAGE */
+
+.auth-page {
+    min-height: 100vh;
+    background: var(--warm-white);
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* Left section */
+
+.auth-brand {
+    background: var(--mint-green);
+    padding: 55px 10%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-brand h1 {
+    font-family: var(--font-heading);
+    font-size: 64px;
+    color: var(--carafe);
+    margin-bottom: 15px;
+}
+
+.auth-brand p {
+    color: var(--deep-brown);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 380px;
+}
+
+.brand-caption {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--carafe);
+}
+
+/* Right section */
+
+.auth-form-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 25px;
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 390px;
+}
+
+.auth-form h2 {
+    font-family: var(--font-heading);
+    font-size: 42px;
+    color: var(--carafe);
+    margin-bottom: 8px;
+}
+
+.form-description {
+    color: #777;
+    margin-bottom: 35px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--deep-brown);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: white;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: var(--carafe);
+}
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    background: var(--carafe);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-button:hover {
+    background: var(--deep-brown);
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: var(--carafe);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-home {
+    display: block;
+    text-align: center;
+    margin-top: 30px;
+    color: #777;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand {
+        min-height: 250px;
+        padding: 30px;
+    }
+
+    .auth-brand h1 {
+        font-size: 42px;
+        margin-top: 40px;
+    }
+
+    .brand-caption {
+        margin-top: 25px;
+    }
+
+    .auth-form-section {
+        padding: 45px 25px;
+    }
+}
+/* NEW PROJECT PAGE */
+
+.project-input-page {
+    min-height: 100vh;
+    background: var(--warm-white);
+}
+
+.project-input-container {
+    max-width: 760px;
+    margin: 60px auto;
+    padding: 0 25px;
+}
+
+.project-input-heading {
+    margin-bottom: 35px;
+}
+
+.project-input-heading h1 {
+    font-family: var(--font-heading);
+    font-size: 48px;
+    color: var(--carafe);
+    margin: 12px 0;
+}
+
+.project-input-heading > p:last-child {
+    color: #777;
+    line-height: 1.7;
+}
+
+.project-input-container textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: white;
+    font-family: var(--font-body);
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.project-input-container textarea:focus {
+    border-color: var(--carafe);
+}
+
+.project-input-container small {
+    display: block;
+    margin-top: 10px;
+    color: #888;
+    line-height: 1.5;
+}
+
+.project-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.cancel-button {
+    color: var(--carafe);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.project-form-actions .auth-button {
+    width: auto;
+    padding: 14px 24px;
+}
+
+@media (max-width: 600px) {
+    .project-input-container {
+        margin: 35px auto;
+    }
+
+    .project-input-heading h1 {
+        font-size: 38px;
+    }
+
+    .project-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .project-form-actions .auth-button {
+        width: 100%;
+    }
+
+    .cancel-button {
+        text-align: center;
+    }
+}

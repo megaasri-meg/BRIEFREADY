@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis Results | BRIEFREADY</title>
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="results-page">
+
+    <!-- NAVIGATION BAR -->
+    <header class="dashboard-navbar">
+
+        <a href="dashboard.html" class="logo">
+            BRIEFREADY.
+        </a>
+
+        <a href="dashboard.html" class="back-home">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="results-container">
+
+        <!-- PAGE HEADING -->
+        <section class="results-heading">
+
+            <p class="welcome-label">
+                REQUIREMENT ANALYSIS
+            </p>
+
+            <h1>
+                Here's what we understood.
+            </h1>
+
+            <p>
+                Your project requirements, organised by clarity.
+                Review the analysis and identify what needs clarification.
+            </p>
+
+        </section>
+
+
+        <!-- ORIGINAL PROJECT REQUEST -->
+        <section class="original-request">
+
+            <h2 id="resultProjectName">
+                Project Name
+            </h2>
+
+            <p id="resultProjectDescription">
+                Your original project description will appear here.
+            </p>
+
+        </section>
+
+
+        <!-- PROJECT OVERVIEW -->
+        <section class="analysis-overview">
+
+            <h2>Project Overview</h2>
+
+            <p id="projectOverview">
+                Your project overview will appear here.
+            </p>
+
+        </section>
+
+
+        <!-- REQUIREMENT CLASSIFICATION -->
+        <section class="requirement-classification">
+
+            <div class="analysis-section">
+
+                <!-- CONFIRMED REQUIREMENTS -->
+                <div class="analysis-card confirmed-card">
+
+                    <h2>Confirmed</h2>
+
+                    <p>
+                        Requirements clearly mentioned in your request.
+                    </p>
+
+                    <div id="confirmedList"></div>
+
+                </div>
+
+
+                <!-- UNCLEAR REQUIREMENTS -->
+                <div class="analysis-card unclear-card">
+
+                    <h2>Unclear</h2>
+
+                    <p>
+                        Requirements that need additional information.
+                    </p>
+
+                    <div id="unclearList"></div>
+
+                </div>
+
+
+                <!-- MISSING REQUIREMENTS -->
+                <div class="analysis-card missing-card">
+
+                    <h2>Missing</h2>
+
+                    <p>
+                        Important project details that were not provided.
+                    </p>
+
+                    <div id="missingList"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- VAGUE TERMS -->
+        <section class="analysis-overview">
+
+            <h2>Vague Terms Detected</h2>
+
+            <p>
+                These words or phrases may need more specific explanations.
+            </p>
+
+            <div id="vagueTermsList"></div>
+
+        </section>
+
+
+        <!-- DELIVERABLES CHECKLIST -->
+        <section class="analysis-overview">
+
+            <h2>Deliverables Checklist</h2>
+
+            <p>
+                The expected project outputs identified from your requirements.
+            </p>
+
+            <div id="deliverablesList"></div>
+
+        </section>
+
+
+        <!-- CLARIFICATION QUESTIONS -->
+        <section class="analysis-overview">
+
+            <h2>Questions That Need Answers</h2>
+
+            <p>
+                These questions can help clarify incomplete project requirements.
+            </p>
+
+            <div id="questionsList"></div>
+
+        </section>
+
+        <!-- DEVELOPER-SUGGESTED FEATURES -->
+<section class="analysis-overview developer-suggestions-section">
+
+    <h2>Developer-Suggested Features</h2>
+
+    <p>
+        Optional feature ideas suggested from a developer's perspective.
+        These suggestions are not part of the confirmed project requirements.
+    </p>
+
+    <div id="developerSuggestionsList"></div>
+
+</section>
+
+
+        <!-- PAGE ACTIONS -->
+        <div class="results-actions">
+
+            <a href="input.html" class="secondary-button">
+                + New Project
+            </a>
+
+            <button id="briefButton" class="primary-button" type="button">
+                View Project Brief →
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="js/config.js"></script>
+<script src="js/results.js"></script>
+
+</body>
+
+</html>

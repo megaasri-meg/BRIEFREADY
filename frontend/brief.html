@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Brief | BRIEFREADY</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="results-page">
+
+    <!-- NAVIGATION -->
+    <header class="dashboard-navbar">
+        <a href="dashboard.html" class="logo">BRIEFREADY.</a>
+        <a href="results.html" class="back-home">← Analysis Results</a>
+    </header>
+
+    <main class="results-container">
+
+        <!-- PAGE HEADING -->
+        <section class="results-heading">
+            <p class="welcome-label">PROJECT DOCUMENT</p>
+            <h1>Project Brief</h1>
+            <p>A structured overview of your project requirements.</p>
+        </section>
+
+        <!-- PROJECT INFORMATION -->
+        <section class="original-request">
+            <h2 id="briefProjectName">Project Name</h2>
+
+            <textarea
+                id="briefOverview"
+                class="brief-edit-field overview-edit-field"
+                rows="4"
+                disabled
+                placeholder="Your project overview will appear here."
+            ></textarea>
+        </section>
+
+        <!-- PROJECT REQUIREMENTS -->
+        <section class="brief-section">
+
+            <h2>Confirmed Requirements</h2>
+            <p>Requirements explicitly identified in the original project request.</p>
+
+            <div id="briefConfirmed"></div>
+
+        </section>
+
+        <section class="brief-section">
+
+            <h2>Unclear Requirements</h2>
+            <p>Requirements that need additional information.</p>
+
+            <div id="briefUnclear"></div>
+
+        </section>
+
+        <section class="brief-section">
+
+            <h2>Missing Requirements</h2>
+            <p>Important project details that have not yet been provided.</p>
+
+            <div id="briefMissing"></div>
+
+        </section>
+
+        <!-- VAGUE TERMS DETECTED -->
+<section class="brief-section">
+
+    <h2>Vague Terms Detected</h2>
+
+    <p>
+        Words and expressions in the original request that need
+        more specific definitions or measurable expectations.
+    </p>
+
+    <div id="briefVagueTerms"></div>
+
+</section>
+
+        <!-- DELIVERABLES -->
+        <section class="brief-section">
+
+            <h2>Deliverables Checklist</h2>
+            <p>Expected outputs identified during project analysis.</p>
+
+            <div id="briefDeliverables"></div>
+
+        </section>
+
+        <!-- CLARIFICATION QUESTIONS -->
+        <section class="brief-section">
+
+            <h2>Pending Clarifications</h2>
+            <p>Questions that should be answered before project development.</p>
+
+            <div id="briefQuestions"></div>
+
+        </section>
+
+        <!-- DEVELOPER-SUGGESTED FEATURES -->
+<section class="brief-section developer-brief-section">
+
+    <h2>Optional Developer Suggestions</h2>
+
+    <p>
+        Additional feature ideas suggested from a developer's perspective.
+        These are optional recommendations and are not confirmed project requirements.
+    </p>
+
+    <div id="briefDeveloperSuggestions"></div>
+
+</section>
+
+        <!-- ACTION BUTTONS -->
+        <div class="results-actions">
+
+            <button id="editBriefButton" class="secondary-button" type="button">
+                Edit Brief
+            </button>
+
+            <button id="saveBriefButton" class="primary-button" type="button" hidden>
+                Save Changes
+            </button>
+
+            <button id="cancelEditButton" class="secondary-button" type="button" hidden>
+                Cancel Editing
+            </button>
+
+            <button id="copyBriefButton" class="secondary-button" type="button">
+                Copy Brief
+            </button>
+
+            <button id="downloadBriefButton" class="primary-button" type="button">
+                Download Brief
+            </button>
+
+            <button id="printBriefButton" class="secondary-button" type="button">
+                Print / Save as PDF
+            </button>
+
+            <a href="dashboard.html" class="primary-button">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <p id="briefSaveMessage" role="status"></p>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/brief.js"></script>
+
+</body>
+</html>
