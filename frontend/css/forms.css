@@ -249,3 +249,19 @@
         text-align: center;
     }
 }
+.forgot-password {
+    text-align: right;
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.forgot-password a {
+    color: var(--primary-color, #477b68);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-password a:hover {
+    text-decoration: underline;
+}

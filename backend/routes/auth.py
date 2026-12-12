@@ -1,4 +1,5 @@
 import logging
+from config.settings import Config
 
 from flask import Blueprint, request, jsonify
 
@@ -201,3 +202,117 @@ def login():
             "status": "error",
             "message": "Invalid email or password."
         }), 401
+
+
+# ==========================================
+# REQUEST PASSWORD RESET
+# ==========================================
+
+@auth_bp.route("/forgot-password", methods=["POST"])
+def forgot_password():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "A valid email address is required."
+        }), 400
+
+    email = data.get("email")
+
+    if not isinstance(email, str) or not email.strip():
+        return jsonify({
+            "status": "error",
+            "message": "A valid email address is required."
+        }), 400
+
+    email = email.strip().lower()
+
+    try:
+        supabase = get_supabase_client()
+
+        supabase.auth.reset_password_for_email(
+            email,
+            options={
+                "redirect_to": (
+                    f"{Config.FRONTEND_URL.rstrip('/')}/reset-password.html"
+                )
+            }
+        )
+
+        return jsonify({
+            "status": "success",
+            "message": (
+                "If an account exists with this email, "
+                "a password reset link will be sent."
+            )
+        }), 200
+
+    except Exception:
+        logger.exception("Password reset request failed.")
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process your request. Please try again."
+        }), 500
+
+
+# ==========================================
+# UPDATE PASSWORD
+# ==========================================
+
+@auth_bp.route("/reset-password", methods=["POST"])
+def reset_password():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid password reset information."
+        }), 400
+
+    access_token = data.get("accessToken")
+    refresh_token = data.get("refreshToken")
+    new_password = data.get("newPassword")
+
+    if not all(
+        isinstance(value, str) and value.strip()
+        for value in [access_token, refresh_token, new_password]
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "All required fields must be provided."
+        }), 400
+
+    if len(new_password) < 8:
+        return jsonify({
+            "status": "error",
+            "message": "Password must contain at least 8 characters."
+        }), 400
+
+    try:
+        supabase = get_supabase_client()
+
+        supabase.auth.set_session(
+            access_token,
+            refresh_token
+        )
+
+        supabase.auth.update_user({
+            "password": new_password
+        })
+
+        return jsonify({
+            "status": "success",
+            "message": "Your password has been updated successfully."
+        }), 200
+
+    except Exception:
+        logger.exception("Password update failed.")
+
+        return jsonify({
+            "status": "error",
+            "message": "Password reset failed. Please request a new reset link."
+        }), 400
