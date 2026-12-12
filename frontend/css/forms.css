@@ -265,3 +265,47 @@
 .forgot-password a:hover {
     text-decoration: underline;
 }
+/* PASSWORD VISIBILITY TOGGLE */
+
+.password-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-input-wrapper input {
+    width: 100%;
+    padding-right: 48px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: var(--carafe);
+}
+
+.toggle-password:focus-visible {
+    outline: 2px solid var(--carafe);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.eye-icon {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}

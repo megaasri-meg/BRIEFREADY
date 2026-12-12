@@ -230,6 +230,7 @@ def forgot_password():
     email = email.strip().lower()
 
     try:
+
         supabase = get_supabase_client()
 
         supabase.auth.reset_password_for_email(
@@ -249,8 +250,20 @@ def forgot_password():
             )
         }), 200
 
-    except Exception:
+    except Exception as error:
+
         logger.exception("Password reset request failed.")
+
+        # Handle Supabase email rate limits
+        if "rate limit exceeded" in str(error).lower():
+
+            return jsonify({
+                "status": "error",
+                "message": (
+                    "Too many password reset requests. "
+                    "Please wait before trying again."
+                )
+            }), 429
 
         return jsonify({
             "status": "error",
@@ -293,6 +306,7 @@ def reset_password():
         }), 400
 
     try:
+
         supabase = get_supabase_client()
 
         supabase.auth.set_session(
@@ -310,6 +324,7 @@ def reset_password():
         }), 200
 
     except Exception:
+
         logger.exception("Password update failed.")
 
         return jsonify({

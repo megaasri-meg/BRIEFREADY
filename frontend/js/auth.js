@@ -359,3 +359,66 @@ if (resetPasswordForm) {
     });
 
 }
+// ==========================================
+// SHOW / HIDE PASSWORD
+// ==========================================
+
+document.querySelectorAll(".toggle-password").forEach(function (toggleButton) {
+
+    toggleButton.addEventListener("click", function () {
+
+        const wrapper = toggleButton.closest(".password-input-wrapper");
+        const passwordInput = wrapper.querySelector("input");
+
+        const isPasswordHidden = passwordInput.type === "password";
+
+        // Toggle password visibility
+        passwordInput.type = isPasswordHidden ? "text" : "password";
+
+        // Update accessibility information
+        toggleButton.setAttribute(
+            "aria-label",
+            isPasswordHidden ? "Hide password" : "Show password"
+        );
+
+        toggleButton.setAttribute(
+            "aria-pressed",
+            isPasswordHidden ? "true" : "false"
+        );
+
+        // Update eye icon
+        toggleButton.innerHTML = isPasswordHidden
+            ? `
+                <svg class="eye-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                    <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-4 4.8"/>
+                    <path d="M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/>
+
+                </svg>
+            `
+            : `
+                <svg class="eye-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+
+                </svg>
+            `;
+
+    });
+
+});
