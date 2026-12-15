@@ -231,7 +231,7 @@ def forgot_password():
 
     try:
 
-        supabase = get_supabase_client()
+        supabase = get_supabase_client(flow_type="implicit")
 
         supabase.auth.reset_password_for_email(
             email,
