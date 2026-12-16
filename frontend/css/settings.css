@@ -1,0 +1,187 @@
+/* ==========================================
+   SETTINGS PAGE
+========================================== */
+
+.settings-container {
+    max-width: 900px;
+    margin: 70px auto;
+    padding: 0 25px;
+}
+
+.settings-heading {
+    margin-bottom: 40px;
+}
+
+.settings-heading h1 {
+    font-family: var(--font-heading);
+    font-size: 48px;
+    color: var(--carafe);
+    margin: 10px 0;
+}
+
+.settings-heading > p:last-child {
+    color: #777;
+    font-family: var(--font-body);
+    font-size: 15px;
+}
+
+.settings-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 35px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+.settings-card-heading h2 {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    color: var(--carafe);
+    margin: 0 0 10px;
+}
+
+.settings-card-heading p {
+    color: #777;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 600px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #f8f8f6;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.status-indicator {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d6a84f;
+    flex-shrink: 0;
+}
+
+.connection-status h3 {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--carafe);
+    margin: 0 0 5px;
+}
+
+.connection-status p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: #777;
+    margin: 0;
+}
+
+.google-account-details {
+    margin-top: 22px;
+    padding: 18px;
+    border: 1px solid #e8e8e8;
+    border-radius: 9px;
+}
+
+.detail-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #999;
+    margin: 0 0 8px;
+}
+
+#googleAccountEmail {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--carafe);
+    margin: 0;
+}
+
+.settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.settings-primary-button,
+.settings-danger-button {
+    border: none;
+    border-radius: 7px;
+    padding: 13px 22px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.settings-primary-button {
+    background: var(--carafe);
+    color: white;
+}
+
+.settings-primary-button:hover:not(:disabled) {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.settings-primary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.settings-danger-button {
+    background: #f8eaea;
+    color: #a33c3c;
+}
+
+.settings-danger-button:hover {
+    background: #f1dada;
+}
+
+.settings-feedback {
+    font-family: var(--font-body);
+    font-size: 13px;
+    margin-top: 15px;
+    color: var(--carafe);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: var(--carafe);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--muted-rose);
+}
+
+@media (max-width: 600px) {
+    .settings-container {
+        margin: 40px auto;
+        padding: 0 18px;
+    }
+
+    .settings-heading h1 {
+        font-size: 38px;
+    }
+
+    .settings-card {
+        padding: 22px;
+    }
+
+    .connection-status {
+        padding: 15px;
+    }
+}

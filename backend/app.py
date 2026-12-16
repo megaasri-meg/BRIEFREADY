@@ -7,6 +7,7 @@ from routes.auth import auth_bp
 from routes.projects import projects_bp
 from routes.analysis import analysis_bp
 from routes.briefs import briefs_bp
+from routes.questionnaires import questionnaires_bp
 
 
 def create_app():
@@ -40,6 +41,7 @@ def create_app():
     app.register_blueprint(projects_bp)
     app.register_blueprint(analysis_bp)
     app.register_blueprint(briefs_bp)
+    app.register_blueprint(questionnaires_bp)
 
     # ==========================================
     # HEALTH CHECK

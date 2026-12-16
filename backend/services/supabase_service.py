@@ -34,3 +34,17 @@ def get_authenticated_supabase_client(access_token):
     supabase.postgrest.auth(access_token)
 
     return supabase
+
+
+def get_supabase_admin_client():
+
+    if not Config.SUPABASE_URL:
+        raise ValueError("SUPABASE_URL is missing from the environment.")
+
+    if not Config.SUPABASE_SERVICE_ROLE_KEY:
+        raise ValueError("SUPABASE_SERVICE_ROLE_KEY is missing from the environment.")
+
+    return create_client(
+        Config.SUPABASE_URL,
+        Config.SUPABASE_SERVICE_ROLE_KEY
+    )

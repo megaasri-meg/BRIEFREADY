@@ -786,3 +786,33 @@
     }
 
 }
+/* DASHBOARD NAVIGATION ACTIONS */
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.settings-link {
+    color: var(--carafe);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.settings-link:hover {
+    color: var(--muted-rose);
+}
+
+@media (max-width: 600px) {
+    .navbar-actions {
+        gap: 12px;
+    }
+
+    .settings-link {
+        font-size: 13px;
+    }
+}

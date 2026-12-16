@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | BRIEFREADY</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/settings.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="dashboard-navbar">
+
+        <a href="index.html" class="logo">BRIEFREADY.</a>
+
+        <div class="navbar-actions">
+            <a href="dashboard.html" class="settings-link">
+                Dashboard
+            </a>
+
+            <button class="logout-button" id="logoutButton">
+                Log Out
+            </button>
+        </div>
+
+    </header>
+
+
+    <main class="settings-container">
+
+        <section class="settings-heading">
+
+            <p class="welcome-label">YOUR WORKSPACE</p>
+
+            <h1>Settings</h1>
+
+            <p>
+                Manage your account and connected services.
+            </p>
+
+        </section>
+
+
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+                <h2>Google Account</h2>
+
+                <p>
+                    Connect your Google account to create and share
+                    client clarification forms directly through BRIEFREADY.
+                </p>
+            </div>
+
+
+            <div class="connection-status">
+
+                <span class="status-indicator" id="googleStatusIndicator"></span>
+
+                <div>
+                    <h3 id="googleStatusHeading">
+                        Checking connection...
+                    </h3>
+
+                    <p id="googleStatusMessage">
+                        Retrieving your Google account connection status.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="google-account-details" id="googleAccountDetails" hidden>
+
+                <p class="detail-label">CONNECTED GOOGLE ACCOUNT</p>
+
+                <p id="googleAccountEmail"></p>
+
+            </div>
+
+
+            <div class="settings-actions">
+
+                <button
+                    type="button"
+                    class="settings-primary-button"
+                    id="connectGoogleButton"
+                    disabled
+                >
+                    Connect Google Account
+                </button>
+
+                <button
+                    type="button"
+                    class="settings-danger-button"
+                    id="disconnectGoogleButton"
+                    hidden
+                >
+                    Disconnect Account
+                </button>
+
+            </div>
+
+            <p class="settings-feedback" id="googleSettingsFeedback" role="status"></p>
+
+        </section>
+
+
+        <a href="dashboard.html" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </main>
+
+
+    <script src="js/config.js"></script>
+    <script src="js/settings.js"></script>
+
+</body>
+
+</html>
