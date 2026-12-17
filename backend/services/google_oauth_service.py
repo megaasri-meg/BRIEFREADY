@@ -18,11 +18,10 @@ from config.settings import Config
 
 GOOGLE_SCOPES = [
     "openid",
-    "email",
+    "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/forms.body",
     "https://www.googleapis.com/auth/forms.responses.readonly"
 ]
-
 
 # ==========================================
 # GOOGLE OAUTH FLOW
