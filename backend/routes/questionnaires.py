@@ -33,24 +33,23 @@ def connect_google_account():
     try:
         user_id = str(g.current_user.id)
 
-        # Create a signed OAuth state
         state = generate_oauth_state(user_id)
 
-        # Get the authenticated Supabase client
         supabase = get_authenticated_supabase_client(
             g.access_token
         )
 
-        # Store the state securely in the database
+        # Generate authorization URL and encrypted PKCE verifier.
+        authorization_url, encrypted_verifier = (
+            generate_google_authorization_url(state)
+        )
+
+        # Store OAuth state and encrypted verifier.
         store_oauth_state(
             supabase,
             user_id,
-            state
-        )
-
-        # Generate Google's authorization URL
-        authorization_url = generate_google_authorization_url(
-            state
+            state,
+            encrypted_verifier
         )
 
         return jsonify({
@@ -60,12 +59,16 @@ def connect_google_account():
         }), 200
 
     except Exception:
-        logger.exception("Google account connection initialization failed.")
+        logger.exception(
+            "Google account connection initialization failed."
+        )
 
         return jsonify({
             "status": "error",
             "message": "Unable to start Google account connection."
         }), 500
+
+
 # ==========================================
 # GOOGLE OAUTH CALLBACK
 # ==========================================
@@ -75,13 +78,17 @@ def google_oauth_callback():
 
     from flask import request, redirect
     from config.settings import Config
+
     from services.google_oauth_service import (
         validate_oauth_state,
         consume_oauth_state,
+        decrypt_google_token,
         exchange_google_authorization_code,
         encrypt_google_token
     )
+
     from services.supabase_service import get_supabase_admin_client
+
     from datetime import datetime, timezone
 
     frontend_url = Config.FRONTEND_URL.rstrip("/")
@@ -108,6 +115,7 @@ def google_oauth_callback():
         if not code or not state:
             return callback_redirect("invalid")
 
+        # Validate signed OAuth state.
         state_data = validate_oauth_state(state)
 
         if not state_data:
@@ -117,16 +125,36 @@ def google_oauth_callback():
 
         supabase = get_supabase_admin_client()
 
-        if not consume_oauth_state(supabase, user_id, state):
+        # Atomically consume state and retrieve encrypted verifier.
+        encrypted_verifier = consume_oauth_state(
+            supabase,
+            user_id,
+            state
+        )
+
+        if not encrypted_verifier:
             return callback_redirect("invalid")
 
-        google_data = exchange_google_authorization_code(code, state)
+        # Decrypt the original PKCE verifier.
+        code_verifier = decrypt_google_token(
+            encrypted_verifier
+        )
+
+        # Exchange authorization code using original verifier.
+        google_data = exchange_google_authorization_code(
+            code,
+            state,
+            code_verifier
+        )
 
         encrypted_token = encrypt_google_token(
             google_data["refresh_token"]
         )
 
-        supabase.table("google_oauth_credentials").upsert(
+        # Save Google credentials.
+        supabase.table(
+            "google_oauth_credentials"
+        ).upsert(
             {
                 "user_id": user_id,
                 "google_account_email": google_data["google_account_email"],
@@ -144,6 +172,7 @@ def google_oauth_callback():
         logger.exception("Google OAuth callback failed.")
 
         return callback_redirect("error")
+
 
 # ==========================================
 # GOOGLE ACCOUNT CONNECTION STATUS
@@ -168,7 +197,10 @@ def google_connection_status():
             "user_id", user_id
         ).maybe_single().execute()
 
-        if not response.data:
+        # Safely handle an empty or None response.
+        data = getattr(response, "data", None) if response else None
+
+        if not data:
             return jsonify({
                 "status": "success",
                 "connected": False,
@@ -178,17 +210,20 @@ def google_connection_status():
         return jsonify({
             "status": "success",
             "connected": True,
-            "google_account_email": response.data["google_account_email"],
-            "connected_at": response.data["connected_at"]
+            "google_account_email": data["google_account_email"],
+            "connected_at": data["connected_at"]
         }), 200
 
     except Exception:
-        logger.exception("Google connection status check failed.")
+        logger.exception(
+            "Google connection status check failed."
+        )
 
         return jsonify({
             "status": "error",
             "message": "Unable to retrieve Google connection status."
         }), 500
+
 
 # ==========================================
 # DISCONNECT GOOGLE ACCOUNT
@@ -205,7 +240,7 @@ def disconnect_google_account():
             g.access_token
         )
 
-        response = supabase.table(
+        supabase.table(
             "google_oauth_credentials"
         ).delete().eq(
             "user_id", user_id
@@ -217,7 +252,9 @@ def disconnect_google_account():
         }), 200
 
     except Exception:
-        logger.exception("Google account disconnection failed.")
+        logger.exception(
+            "Google account disconnection failed."
+        )
 
         return jsonify({
             "status": "error",

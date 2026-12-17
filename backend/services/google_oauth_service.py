@@ -3,6 +3,7 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 
 from cryptography.fernet import Fernet
+
 from itsdangerous import (
     URLSafeTimedSerializer,
     BadSignature,
@@ -14,6 +15,7 @@ from googleapiclient.discovery import build
 
 from config.settings import Config
 
+
 GOOGLE_SCOPES = [
     "openid",
     "email",
@@ -21,6 +23,10 @@ GOOGLE_SCOPES = [
     "https://www.googleapis.com/auth/forms.responses.readonly"
 ]
 
+
+# ==========================================
+# GOOGLE OAUTH FLOW
+# ==========================================
 
 def get_google_flow(state=None):
 
@@ -37,31 +43,18 @@ def get_google_flow(state=None):
     flow = Flow.from_client_config(
         client_config,
         scopes=GOOGLE_SCOPES,
-        state=state
+        state=state,
+        autogenerate_code_verifier=True
     )
 
     flow.redirect_uri = Config.GOOGLE_REDIRECT_URI
 
     return flow
+# ==========================================
+# TOKEN ENCRYPTION
+# ==========================================
 
-
-def generate_google_authorization_url(state):
-
-    if not state:
-        raise ValueError("OAuth state is required.")
-
-    flow = get_google_flow(state)
-
-    authorization_url, _ = flow.authorization_url(
-        access_type="offline",
-        include_granted_scopes="true",
-        prompt="consent"
-    )
-
-    return authorization_url
-
-
-def encrypt_google_token(refresh_token):
+def encrypt_google_token(token):
 
     encryption_key = Config.GOOGLE_TOKEN_ENCRYPTION_KEY
 
@@ -71,10 +64,11 @@ def encrypt_google_token(refresh_token):
     cipher = Fernet(encryption_key.encode())
 
     encrypted_token = cipher.encrypt(
-        refresh_token.encode()
+        token.encode()
     )
 
     return encrypted_token.decode()
+
 
 def decrypt_google_token(encrypted_token):
 
@@ -91,13 +85,55 @@ def decrypt_google_token(encrypted_token):
 
     return decrypted_token.decode()
 
-def exchange_google_authorization_code(code, state):
 
-    if not code or not state:
-        raise ValueError("Authorization code and state are required.")
+# ==========================================
+# GENERATE GOOGLE AUTHORIZATION URL
+# ==========================================
+
+def generate_google_authorization_url(state):
+
+    if not state:
+        raise ValueError("OAuth state is required.")
+
+    flow = get_google_flow(state)
+
+    authorization_url, _ = flow.authorization_url(
+        access_type="offline",
+        include_granted_scopes="true",
+        prompt="consent"
+    )
+
+    if not flow.code_verifier:
+        raise ValueError("PKCE code verifier was not generated.")
+
+    encrypted_verifier = encrypt_google_token(
+        flow.code_verifier
+    )
+
+    return authorization_url, encrypted_verifier
+
+
+# ==========================================
+# EXCHANGE AUTHORIZATION CODE
+# ==========================================
+
+def exchange_google_authorization_code(
+    code,
+    state,
+    code_verifier
+):
+
+    if not code or not state or not code_verifier:
+        raise ValueError(
+            "Authorization code, state and PKCE verifier are required."
+        )
 
     flow = get_google_flow(state=state)
 
+    # Restore the original PKCE verifier.
+    flow.code_verifier = code_verifier
+
+    # Exchange authorization code for Google credentials.
     flow.fetch_token(code=code)
 
     credentials = flow.credentials
@@ -115,6 +151,12 @@ def exchange_google_authorization_code(code, state):
         "scopes": credentials.granted_scopes or GOOGLE_SCOPES,
         "google_account_email": google_email
     }
+
+
+# ==========================================
+# GET GOOGLE ACCOUNT EMAIL
+# ==========================================
+
 def get_google_account_email(credentials):
 
     oauth_service = build(
@@ -129,11 +171,19 @@ def get_google_account_email(credentials):
     email = user_info.get("email")
 
     if not email:
-        raise ValueError("Unable to identify the connected Google account.")
+        raise ValueError(
+            "Unable to identify the connected Google account."
+        )
 
-    return email 
+    return email
+
+
+# ==========================================
+# GENERATE OAUTH STATE
+# ==========================================
 
 def generate_oauth_state(user_id):
+
     if not Config.SECRET_KEY:
         raise ValueError("Application secret key is missing.")
 
@@ -150,7 +200,12 @@ def generate_oauth_state(user_id):
     return state
 
 
+# ==========================================
+# VALIDATE OAUTH STATE
+# ==========================================
+
 def validate_oauth_state(state, max_age=600):
+
     if not Config.SECRET_KEY:
         raise ValueError("Application secret key is missing.")
 
@@ -160,7 +215,11 @@ def validate_oauth_state(state, max_age=600):
     )
 
     try:
-        data = serializer.loads(state, max_age=max_age)
+
+        data = serializer.loads(
+            state,
+            max_age=max_age
+        )
 
         if not data.get("user_id") or not data.get("nonce"):
             return None
@@ -170,10 +229,22 @@ def validate_oauth_state(state, max_age=600):
     except (BadSignature, SignatureExpired):
         return None
 
-def store_oauth_state(supabase, user_id, state):
 
-    if not state or not user_id:
-        raise ValueError("User ID and OAuth state are required.")
+# ==========================================
+# STORE OAUTH STATE AND PKCE VERIFIER
+# ==========================================
+
+def store_oauth_state(
+    supabase,
+    user_id,
+    state,
+    encrypted_code_verifier
+):
+
+    if not state or not user_id or not encrypted_code_verifier:
+        raise ValueError(
+            "User ID, OAuth state and encrypted verifier are required."
+        )
 
     state_hash = hashlib.sha256(
         state.encode()
@@ -188,16 +259,21 @@ def store_oauth_state(supabase, user_id, state):
     ).insert({
         "user_id": str(user_id),
         "state_hash": state_hash,
+        "encrypted_code_verifier": encrypted_code_verifier,
         "expires_at": expires_at
     }).execute()
 
-    return response.data
+    return response.data or []
 
+
+# ==========================================
+# CONSUME OAUTH STATE AND RETRIEVE VERIFIER
+# ==========================================
 
 def consume_oauth_state(supabase, user_id, state):
 
     if not state or not user_id:
-        return False
+        return None
 
     state_hash = hashlib.sha256(
         state.encode()
@@ -218,7 +294,10 @@ def consume_oauth_state(supabase, user_id, state):
     ).gt(
         "expires_at", current_time
     ).select(
-        "state_id"
+        "encrypted_code_verifier"
     ).execute()
 
-    return bool(response.data)
+    if not response.data:
+        return None
+
+    return response.data[0].get("encrypted_code_verifier")
