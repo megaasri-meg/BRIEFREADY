@@ -19,7 +19,11 @@ from services.google_oauth_service import (
 )
 
 from services.google_forms_service import (
-    create_client_clarification_form
+    create_client_clarification_form,
+    retrieve_existing_form_questions,
+    build_clarification_questions,
+    build_developer_suggestion_questions,
+    retrieve_google_form_responses
 )
 
 
@@ -42,6 +46,7 @@ questionnaires_bp = Blueprint(
 def connect_google_account():
 
     try:
+
         user_id = str(g.current_user.id)
 
         state = generate_oauth_state(user_id)
@@ -68,6 +73,7 @@ def connect_google_account():
         }), 200
 
     except Exception:
+
         logger.exception(
             "Google account connection initialization failed."
         )
@@ -187,6 +193,7 @@ def google_oauth_callback():
 def google_connection_status():
 
     try:
+
         user_id = str(g.current_user.id)
 
         supabase = get_authenticated_supabase_client(
@@ -201,9 +208,14 @@ def google_connection_status():
             "user_id", user_id
         ).maybe_single().execute()
 
-        data = getattr(response, "data", None) if response else None
+        data = getattr(
+            response,
+            "data",
+            None
+        ) if response else None
 
         if not data:
+
             return jsonify({
                 "status": "success",
                 "connected": False,
@@ -218,6 +230,7 @@ def google_connection_status():
         }), 200
 
     except Exception:
+
         logger.exception(
             "Google connection status check failed."
         )
@@ -237,6 +250,7 @@ def google_connection_status():
 def disconnect_google_account():
 
     try:
+
         user_id = str(g.current_user.id)
 
         supabase = get_authenticated_supabase_client(
@@ -255,6 +269,7 @@ def disconnect_google_account():
         }), 200
 
     except Exception:
+
         logger.exception(
             "Google account disconnection failed."
         )
@@ -303,6 +318,7 @@ def generate_client_clarification_form(project_id):
         )
 
         if not project:
+
             return jsonify({
                 "status": "error",
                 "message": "Project not found or access denied."
@@ -330,6 +346,7 @@ def generate_client_clarification_form(project_id):
         ) or []
 
         if not brief_records:
+
             return jsonify({
                 "status": "error",
                 "message": (
@@ -343,6 +360,7 @@ def generate_client_clarification_form(project_id):
         ) or {}
 
         if not isinstance(brief_content, dict):
+
             return jsonify({
                 "status": "error",
                 "message": "The saved project brief has an invalid format."
@@ -357,18 +375,21 @@ def generate_client_clarification_form(project_id):
         )
 
         if not isinstance(clarification_questions, list):
+
             return jsonify({
                 "status": "error",
                 "message": "Invalid clarification questions in saved brief."
             }), 400
 
         if not isinstance(developer_suggestions, list):
+
             return jsonify({
                 "status": "error",
                 "message": "Invalid developer suggestions in saved brief."
             }), 400
 
         if not clarification_questions and not developer_suggestions:
+
             return jsonify({
                 "status": "error",
                 "message": (
@@ -376,6 +397,49 @@ def generate_client_clarification_form(project_id):
                     "or developer suggestions to include."
                 )
             }), 400
+
+        # ----------------------------------
+        # MAP CLARIFICATION QUESTIONS TO DB
+        # ----------------------------------
+
+        question_response = supabase.table(
+            "clarification_questions"
+        ).select(
+            "question_id, question_text"
+        ).eq(
+            "project_id", project_id
+        ).execute()
+
+        database_questions = getattr(
+            question_response,
+            "data",
+            None
+        ) or []
+
+        question_lookup = {
+            " ".join(
+                record["question_text"].split()
+            ).casefold(): record["question_id"]
+
+            for record in database_questions
+        }
+
+        for question in clarification_questions:
+
+            if not isinstance(question, dict):
+                continue
+
+            question_text = str(
+                question.get("question_text", "")
+            )
+
+            normalized_text = " ".join(
+                question_text.split()
+            ).casefold()
+
+            question["question_id"] = question_lookup.get(
+                normalized_text
+            )
 
         # ----------------------------------
         # STEP 3: CHECK GOOGLE CONNECTION
@@ -396,6 +460,7 @@ def generate_client_clarification_form(project_id):
         )
 
         if not google_data:
+
             return jsonify({
                 "status": "error",
                 "message": (
@@ -409,12 +474,14 @@ def generate_client_clarification_form(project_id):
         )
 
         if not encrypted_refresh_token:
+
             return jsonify({
                 "status": "error",
                 "message": "Google authentication credentials are missing."
             }), 400
+
         # ----------------------------------
-        # STEP 4: CHECK FOR EXISTING GOOGLE FORM
+        # STEP 4: CHECK FOR EXISTING FORM
         # ----------------------------------
 
         existing_response = supabase.table(
@@ -427,7 +494,8 @@ def generate_client_clarification_form(project_id):
         ).eq(
             "is_active", True
         ).order(
-            "generated_at", desc=True
+            "generated_at",
+            desc=True
         ).limit(10).execute()
 
         existing_records = getattr(
@@ -446,6 +514,7 @@ def generate_client_clarification_form(project_id):
         )
 
         if existing_form:
+
             logger.info(
                 "Reusing existing Google Form for project %s",
                 project_id
@@ -484,9 +553,8 @@ def generate_client_clarification_form(project_id):
             developer_suggestions=developer_suggestions
         )
 
-
         # ----------------------------------
-        # STEP 5: SAVE FORM DETAILS
+        # STEP 6: SAVE FORM DETAILS
         # ----------------------------------
 
         raw_share_token = secrets.token_urlsafe(32)
@@ -521,6 +589,7 @@ def generate_client_clarification_form(project_id):
         ) or []
 
         if not questionnaire_records:
+
             raise RuntimeError(
                 "Google Form was created, but its database record "
                 "could not be saved."
@@ -529,7 +598,43 @@ def generate_client_clarification_form(project_id):
         saved_questionnaire = questionnaire_records[0]
 
         # ----------------------------------
-        # STEP 6: RETURN CLIENT FORM DETAILS
+        # SAVE GOOGLE FORM QUESTION MAPPINGS
+        # ----------------------------------
+
+        question_mappings = form_data.get(
+            "question_mappings",
+            []
+        )
+
+        mapping_records = []
+
+        for mapping in question_mappings:
+
+            mapping_records.append({
+                "project_id": project_id,
+                "questionnaire_id": saved_questionnaire.get(
+                    "questionnaire_id"
+                ),
+                "google_item_id": mapping["google_item_id"],
+                "google_question_id": mapping["google_question_id"],
+                "item_type": mapping["item_type"],
+                "clarification_question_id": mapping.get(
+                    "clarification_question_id"
+                ),
+                "feature_name": mapping.get("feature_name"),
+                "question_title": mapping["question_title"]
+            })
+
+        if mapping_records:
+
+            supabase.table(
+                "questionnaire_form_items"
+            ).insert(
+                mapping_records
+            ).execute()
+
+        # ----------------------------------
+        # STEP 7: RETURN FORM DETAILS
         # ----------------------------------
 
         return jsonify({
@@ -563,4 +668,959 @@ def generate_client_clarification_form(project_id):
                 "Unable to generate the client clarification form. "
                 "Please check the backend logs."
             )
+        }), 500
+
+
+# ==========================================
+# BACKFILL EXISTING GOOGLE FORM MAPPINGS
+# ==========================================
+
+@questionnaires_bp.route(
+    "/google-forms/backfill-mappings",
+    methods=["POST"]
+)
+@require_auth
+def backfill_existing_google_form_mappings():
+
+    try:
+
+        user_id = str(g.current_user.id)
+
+        supabase = get_authenticated_supabase_client(
+            g.access_token
+        )
+
+        # ----------------------------------
+        # STEP 1: GET GOOGLE CREDENTIALS
+        # ----------------------------------
+
+        google_response = supabase.table(
+            "google_oauth_credentials"
+        ).select(
+            "encrypted_refresh_token"
+        ).eq(
+            "user_id", user_id
+        ).maybe_single().execute()
+
+        google_data = getattr(
+            google_response,
+            "data",
+            None
+        )
+
+        if not google_data:
+
+            return jsonify({
+                "status": "error",
+                "message": "Connect your Google account first."
+            }), 400
+
+        encrypted_refresh_token = google_data.get(
+            "encrypted_refresh_token"
+        )
+
+        if not encrypted_refresh_token:
+
+            return jsonify({
+                "status": "error",
+                "message": "Google credentials are missing."
+            }), 400
+
+        # ----------------------------------
+        # STEP 2: GET EXISTING FORMS
+        # ----------------------------------
+
+        forms_response = supabase.table(
+            "questionnaires"
+        ).select(
+            "questionnaire_id, project_id, google_form_id, title"
+        ).eq(
+            "is_active", True
+        ).not_.is_(
+            "google_form_id",
+            "null"
+        ).execute()
+
+        questionnaires = getattr(
+            forms_response,
+            "data",
+            None
+        ) or []
+
+        if not questionnaires:
+
+            return jsonify({
+                "status": "success",
+                "message": "No existing Google Forms were found.",
+                "summary": {
+                    "forms_processed": 0,
+                    "mappings_created": 0,
+                    "questions_skipped": 0
+                }
+            }), 200
+
+        # ----------------------------------
+        # STEP 3: INITIALIZE COUNTERS
+        # ----------------------------------
+
+        forms_processed = 0
+        mappings_created = 0
+        questions_skipped = 0
+
+        form_results = []
+
+        # ----------------------------------
+        # STEP 4: PROCESS EACH FORM
+        # ----------------------------------
+
+        for questionnaire in questionnaires:
+
+            questionnaire_id = questionnaire.get(
+                "questionnaire_id"
+            )
+
+            project_id = questionnaire.get(
+                "project_id"
+            )
+
+            form_id = questionnaire.get(
+                "google_form_id"
+            )
+
+            try:
+
+                # Get latest saved brief.
+
+                brief_response = supabase.table(
+                    "project_briefs"
+                ).select(
+                    "brief_content"
+                ).eq(
+                    "project_id",
+                    project_id
+                ).order(
+                    "version_number",
+                    desc=True
+                ).limit(1).execute()
+
+                brief_records = getattr(
+                    brief_response,
+                    "data",
+                    None
+                ) or []
+
+                if not brief_records:
+
+                    form_results.append({
+                        "questionnaire_id": questionnaire_id,
+                        "status": "skipped",
+                        "reason": "No saved project brief found."
+                    })
+
+                    continue
+
+                brief_content = brief_records[0].get(
+                    "brief_content"
+                ) or {}
+
+                clarification_questions = (
+                    brief_content.get("clarification_questions") or []
+                )
+
+                developer_suggestions = (
+                    brief_content.get("developer_suggestions") or []
+                )
+
+                # Match clarification questions with database IDs.
+
+                question_response = supabase.table(
+                    "clarification_questions"
+                ).select(
+                    "question_id, question_text"
+                ).eq(
+                    "project_id",
+                    project_id
+                ).execute()
+
+                database_questions = getattr(
+                    question_response,
+                    "data",
+                    None
+                ) or []
+
+                question_lookup = {
+                    " ".join(
+                        str(record["question_text"]).split()
+                    ).casefold(): record["question_id"]
+
+                    for record in database_questions
+                }
+
+                for question in clarification_questions:
+
+                    if not isinstance(question, dict):
+                        continue
+
+                    normalized_text = " ".join(
+                        str(
+                            question.get("question_text", "")
+                        ).split()
+                    ).casefold()
+
+                    question["question_id"] = question_lookup.get(
+                        normalized_text
+                    )
+
+                # Reconstruct expected mapping metadata.
+
+                _, clarification_metadata = (
+                    build_clarification_questions(
+                        clarification_questions
+                    )
+                )
+
+                _, suggestion_metadata = (
+                    build_developer_suggestion_questions(
+                        developer_suggestions
+                    )
+                )
+
+                expected_metadata = (
+                    clarification_metadata + suggestion_metadata
+                )
+
+                # Build normalized title lookup.
+
+                metadata_lookup = {}
+
+                for metadata in expected_metadata:
+
+                    normalized_title = " ".join(
+                        metadata["question_title"].split()
+                    ).casefold()
+
+                    metadata_lookup[normalized_title] = metadata
+
+                # Retrieve actual Google Form questions.
+
+                google_questions = retrieve_existing_form_questions(
+                    encrypted_refresh_token,
+                    form_id
+                )
+
+                # Get existing mappings.
+
+                existing_mapping_response = supabase.table(
+                    "questionnaire_form_items"
+                ).select(
+                    "google_question_id"
+                ).eq(
+                    "questionnaire_id",
+                    questionnaire_id
+                ).execute()
+
+                existing_mapping_records = getattr(
+                    existing_mapping_response,
+                    "data",
+                    None
+                ) or []
+
+                existing_question_ids = {
+                    record["google_question_id"]
+                    for record in existing_mapping_records
+                }
+
+                mapping_records = []
+
+                # Match and prepare missing mappings.
+
+                for google_question in google_questions:
+
+                    google_question_id = google_question.get(
+                        "google_question_id"
+                    )
+
+                    normalized_title = " ".join(
+                        str(
+                            google_question.get("question_title", "")
+                        ).split()
+                    ).casefold()
+
+                    metadata = metadata_lookup.get(
+                        normalized_title
+                    )
+
+                    if not metadata:
+
+                        questions_skipped += 1
+                        continue
+
+                    if google_question_id in existing_question_ids:
+                        continue
+
+                    mapping_records.append({
+                        "project_id": project_id,
+                        "questionnaire_id": questionnaire_id,
+                        "google_item_id": google_question["google_item_id"],
+                        "google_question_id": google_question_id,
+                        "item_type": metadata["item_type"],
+                        "clarification_question_id": (
+                            metadata.get("clarification_question_id")
+                        ),
+                        "feature_name": metadata.get("feature_name"),
+                        "question_title": metadata["question_title"]
+                    })
+
+                    existing_question_ids.add(
+                        google_question_id
+                    )
+
+                # Insert missing mappings.
+
+                if mapping_records:
+
+                    supabase.table(
+                        "questionnaire_form_items"
+                    ).insert(
+                        mapping_records
+                    ).execute()
+
+                    mappings_created += len(
+                        mapping_records
+                    )
+
+                forms_processed += 1
+
+                form_results.append({
+                    "questionnaire_id": questionnaire_id,
+                    "form_id": form_id,
+                    "status": "success",
+                    "questions_retrieved": len(google_questions),
+                    "mappings_created": len(mapping_records)
+                })
+
+            except Exception as form_error:
+
+                logger.exception(
+                    "Mapping backfill failed for questionnaire %s",
+                    questionnaire_id
+                )
+
+                form_results.append({
+                    "questionnaire_id": questionnaire_id,
+                    "form_id": form_id,
+                    "status": "error",
+                    "reason": str(form_error)
+                })
+
+        # ----------------------------------
+        # STEP 5: RETURN SUMMARY
+        # ----------------------------------
+
+        return jsonify({
+            "status": "success",
+            "message": "Google Form mapping backfill completed.",
+            "summary": {
+                "total_forms_found": len(questionnaires),
+                "forms_processed": forms_processed,
+                "mappings_created": mappings_created,
+                "questions_skipped": questions_skipped
+            },
+            "forms": form_results
+        }), 200
+
+    except Exception:
+
+        logger.exception(
+            "Google Form mapping backfill failed."
+        )
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to backfill Google Form mappings."
+        }), 500
+
+
+# ==========================================
+# SYNC GOOGLE FORM CLIENT RESPONSES
+# ==========================================
+
+@questionnaires_bp.route(
+    "/projects/<project_id>/sync-responses",
+    methods=["POST"]
+)
+@require_auth
+def sync_google_form_responses(project_id):
+
+    try:
+
+        user_id = str(g.current_user.id)
+
+        supabase = get_authenticated_supabase_client(
+            g.access_token
+        )
+
+        # ----------------------------------
+        # STEP 1: GET GOOGLE CREDENTIALS
+        # ----------------------------------
+
+        google_response = supabase.table(
+            "google_oauth_credentials"
+        ).select(
+            "encrypted_refresh_token"
+        ).eq(
+            "user_id",
+            user_id
+        ).maybe_single().execute()
+
+        google_data = getattr(
+            google_response,
+            "data",
+            None
+        )
+
+        if not google_data:
+
+            return jsonify({
+                "status": "error",
+                "message": "Connect your Google account first."
+            }), 400
+
+        encrypted_refresh_token = google_data.get(
+            "encrypted_refresh_token"
+        )
+
+        if not encrypted_refresh_token:
+
+            return jsonify({
+                "status": "error",
+                "message": "Google credentials are missing."
+            }), 400
+
+        # ----------------------------------
+        # STEP 2: GET PROJECT FORMS
+        # ----------------------------------
+
+        forms_response = supabase.table(
+            "questionnaires"
+        ).select(
+            "questionnaire_id, google_form_id, title"
+        ).eq(
+            "project_id",
+            project_id
+        ).eq(
+            "is_active",
+            True
+        ).not_.is_(
+            "google_form_id",
+            "null"
+        ).execute()
+
+        questionnaires = getattr(
+            forms_response,
+            "data",
+            None
+        ) or []
+
+        if not questionnaires:
+
+            return jsonify({
+                "status": "success",
+                "message": "No active Google Forms found.",
+                "summary": {
+                    "forms_processed": 0,
+                    "responses_found": 0,
+                    "answers_imported": 0,
+                    "duplicates_skipped": 0,
+                    "unmapped_answers": 0
+                }
+            }), 200
+
+        # ----------------------------------
+        # STEP 3: INITIALIZE COUNTERS
+        # ----------------------------------
+
+        forms_processed = 0
+        responses_found = 0
+        answers_imported = 0
+        duplicates_skipped = 0
+        unmapped_answers = 0
+
+        form_results = []
+
+        # ----------------------------------
+        # STEP 4: PROCESS EACH FORM
+        # ----------------------------------
+
+        for questionnaire in questionnaires:
+
+            questionnaire_id = questionnaire[
+                "questionnaire_id"
+            ]
+
+            form_id = questionnaire[
+                "google_form_id"
+            ]
+
+            try:
+
+                # Retrieve Google Form responses.
+
+                google_responses = (
+                    retrieve_google_form_responses(
+                        encrypted_refresh_token,
+                        form_id
+                    )
+                )
+
+                responses_found += len(
+                    google_responses
+                )
+
+                # Retrieve question mappings.
+
+                mapping_response = supabase.table(
+                    "questionnaire_form_items"
+                ).select(
+                    "form_item_id, google_question_id, "
+                    "question_title, item_type"
+                ).eq(
+                    "questionnaire_id",
+                    questionnaire_id
+                ).execute()
+
+                mappings = getattr(
+                    mapping_response,
+                    "data",
+                    None
+                ) or []
+
+                mapping_lookup = {
+                    mapping["google_question_id"]: mapping
+                    for mapping in mappings
+                }
+
+                imported_count = 0
+                duplicate_count = 0
+                unmapped_count = 0
+
+                # ----------------------------------
+                # PROCESS EACH CLIENT RESPONSE
+                # ----------------------------------
+
+                for google_response in google_responses:
+
+                    google_response_id = (
+                        google_response.get("responseId")
+                    )
+
+                    if not google_response_id:
+                        continue
+
+                    submitted_at = (
+                        google_response.get("lastSubmittedTime")
+                        or datetime.now(
+                            timezone.utc
+                        ).isoformat()
+                    )
+
+                    answers = (
+                        google_response.get("answers") or {}
+                    )
+
+                    # ----------------------------------
+                    # DEBUG RESPONSE STRUCTURE
+                    # ----------------------------------
+
+                    print(
+                        "\n========== GOOGLE FORM RESPONSE DEBUG ==========",
+                        flush=True
+                    )
+
+                    print(
+                        "Response ID present:",
+                        bool(google_response_id),
+                        flush=True
+                    )
+
+                    print(
+                        "Number of answers:",
+                        len(answers),
+                        flush=True
+                    )
+
+                    for question_id, answer_data in answers.items():
+
+                        print(
+                            "Google Question ID:",
+                            question_id,
+                            flush=True
+                        )
+
+                        print(
+                            "Available answer keys:",
+                            list(answer_data.keys()),
+                            flush=True
+                        )
+
+                        print(
+                            "Text answers:",
+                            len(
+                                (
+                                    answer_data.get("textAnswers") or {}
+                                ).get("answers", [])
+                            ),
+                            flush=True
+                        )
+
+                        print(
+                            "Choice answers:",
+                            len(
+                                (
+                                    answer_data.get("choiceAnswers") or {}
+                                ).get("answers", [])
+                            ),
+                            flush=True
+                        )
+
+                    print(
+                        "================================================\n",
+                        flush=True
+                    )
+
+                    # ----------------------------------
+                    # PROCESS EACH ANSWER
+                    # ----------------------------------
+
+                    for google_question_id, answer_data in (
+                        answers.items()
+                    ):
+
+                        mapping = mapping_lookup.get(
+                            google_question_id
+                        )
+
+                        if not mapping:
+
+                            unmapped_count += 1
+                            continue
+
+                        form_item_id = mapping[
+                            "form_item_id"
+                        ]
+
+                        # ----------------------------------
+                        # EXTRACT TEXT ANSWERS
+                        # ----------------------------------
+
+                        text_answers = (
+                            answer_data.get(
+                                "textAnswers", {}
+                            ).get(
+                                "answers", []
+                            )
+                        )
+
+                        answer_values = [
+                            item.get("value", "")
+                            for item in text_answers
+                            if item.get("value")
+                        ]
+
+                        # ----------------------------------
+                        # EXTRACT CHOICE ANSWERS
+                        # ----------------------------------
+
+                        if not answer_values:
+
+                            choice_answers = (
+                                answer_data.get(
+                                    "choiceAnswers", {}
+                                ).get(
+                                    "answers", []
+                                )
+                            )
+
+                            answer_values = [
+                                item.get("value", "")
+                                for item in choice_answers
+                                if item.get("value")
+                            ]
+
+                        # Skip unanswered questions.
+
+                        if not answer_values:
+                            continue
+
+                        answer_text = "\n".join(
+                            answer_values
+                        )
+
+                        # ----------------------------------
+                        # CHECK FOR DUPLICATE IMPORT
+                        # ----------------------------------
+
+                        existing_response = supabase.table(
+                            "client_responses"
+                        ).select(
+                            "response_id"
+                        ).eq(
+                            "questionnaire_form_item_id",
+                            form_item_id
+                        ).eq(
+                            "google_response_id",
+                            google_response_id
+                        ).limit(1).execute()
+
+                        existing_records = getattr(
+                            existing_response,
+                            "data",
+                            None
+                        ) or []
+
+                        if existing_records:
+
+                            duplicate_count += 1
+                            continue
+
+                        # ----------------------------------
+                        # SAVE CLIENT ANSWER
+                        # ----------------------------------
+
+                        supabase.table(
+                            "client_responses"
+                        ).insert({
+                            "questionnaire_form_item_id": (
+                                form_item_id
+                            ),
+                            "answer": answer_text,
+                            "google_response_id": (
+                                google_response_id
+                            ),
+                            "submitted_at": submitted_at,
+                            "imported_at": datetime.now(
+                                timezone.utc
+                            ).isoformat()
+                        }).execute()
+
+                        imported_count += 1
+
+                # ----------------------------------
+                # UPDATE COUNTERS
+                # ----------------------------------
+
+                forms_processed += 1
+
+                answers_imported += imported_count
+
+                duplicates_skipped += duplicate_count
+
+                unmapped_answers += unmapped_count
+
+                form_results.append({
+                    "questionnaire_id": questionnaire_id,
+                    "form_id": form_id,
+                    "status": "success",
+                    "responses_found": len(google_responses),
+                    "answers_imported": imported_count,
+                    "duplicates_skipped": duplicate_count,
+                    "unmapped_answers": unmapped_count
+                })
+
+            except Exception as form_error:
+
+                logger.exception(
+                    "Response sync failed for questionnaire %s",
+                    questionnaire_id
+                )
+
+                form_results.append({
+                    "questionnaire_id": questionnaire_id,
+                    "form_id": form_id,
+                    "status": "error",
+                    "reason": str(form_error)
+                })
+
+        # ----------------------------------
+        # STEP 5: RETURN SUMMARY
+        # ----------------------------------
+
+        return jsonify({
+            "status": "success",
+            "message": "Google Form response sync completed.",
+            "summary": {
+                "forms_processed": forms_processed,
+                "responses_found": responses_found,
+                "answers_imported": answers_imported,
+                "duplicates_skipped": duplicates_skipped,
+                "unmapped_answers": unmapped_answers
+            },
+            "forms": form_results
+        }), 200
+
+    except Exception:
+
+        logger.exception(
+            "Google Form response synchronization failed."
+        )
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to synchronize client responses."
+        }), 500
+# ==========================================
+# GET IMPORTED CLIENT RESPONSES
+# ==========================================
+
+@questionnaires_bp.route(
+    "/projects/<project_id>/responses",
+    methods=["GET"]
+)
+@require_auth
+def get_client_responses(project_id):
+
+    try:
+
+        user_id = str(g.current_user.id)
+
+        supabase = get_authenticated_supabase_client(
+            g.access_token
+        )
+
+        # ----------------------------------
+        # STEP 1: VERIFY PROJECT OWNERSHIP
+        # ----------------------------------
+
+        project_result = supabase.table(
+            "projects"
+        ).select(
+            "project_id"
+        ).eq(
+            "project_id",
+            project_id
+        ).eq(
+            "owner_id",
+            user_id
+        ).limit(1).execute()
+
+        if not project_result.data:
+
+            return jsonify({
+                "status": "error",
+                "message": "Project not found or access denied."
+            }), 404
+
+        # ----------------------------------
+        # STEP 2: GET FORM QUESTION MAPPINGS
+        # ----------------------------------
+
+        mapping_result = supabase.table(
+            "questionnaire_form_items"
+        ).select(
+            "form_item_id, questionnaire_id, question_title, feature_name, item_type"
+        ).eq(
+            "project_id",
+            project_id
+        ).execute()
+
+        mappings = mapping_result.data or []
+
+        client_responses = []
+
+        # ----------------------------------
+        # STEP 3: FETCH ANSWERS FOR EACH ITEM
+        # ----------------------------------
+
+        for mapping in mappings:
+
+            form_item_id = mapping.get("form_item_id")
+
+            response_result = supabase.table(
+                "client_responses"
+            ).select(
+                "response_id, answer, google_response_id, submitted_at, imported_at"
+            ).eq(
+                "questionnaire_form_item_id",
+                form_item_id
+            ).order(
+                "submitted_at",
+                desc=True
+            ).execute()
+
+            for response in response_result.data or []:
+
+                client_responses.append({
+
+                    "response_id": response.get(
+                        "response_id"
+                    ),
+
+                    "form_item_id": form_item_id,
+
+                    "questionnaire_id": mapping.get(
+                        "questionnaire_id"
+                    ),
+
+                    "question": mapping.get(
+                        "question_title"
+                    ),
+
+                    "feature_name": mapping.get(
+                        "feature_name"
+                    ),
+
+                    "item_type": mapping.get(
+                        "item_type"
+                    ),
+
+                    "answer": response.get(
+                        "answer"
+                    ),
+
+                    "google_response_id": response.get(
+                        "google_response_id"
+                    ),
+
+                    "submitted_at": response.get(
+                        "submitted_at"
+                    ),
+
+                    "imported_at": response.get(
+                        "imported_at"
+                    )
+                })
+
+        # ----------------------------------
+        # STEP 4: RETURN CLIENT RESPONSES
+        # ----------------------------------
+
+        client_responses.sort(
+            key=lambda item: item.get("submitted_at") or "",
+            reverse=True
+        )
+
+        return jsonify({
+
+            "status": "success",
+
+            "message": "Client responses retrieved successfully.",
+
+            "total_responses": len(client_responses),
+
+            "responses": client_responses
+
+        }), 200
+
+    except Exception:
+
+        logger.exception(
+            "Unable to retrieve client responses."
+        )
+
+        return jsonify({
+
+            "status": "error",
+
+            "message": "Unable to retrieve client responses."
+
         }), 500

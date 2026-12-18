@@ -67,9 +67,6 @@ def enable_public_responder_access(
 
     try:
 
-        # Allow anyone with the link to respond
-        # to the published Google Form.
-
         drive_service.permissions().create(
             fileId=form_id,
             body={
@@ -79,8 +76,6 @@ def enable_public_responder_access(
             },
             fields="id"
         ).execute()
-
-        # Verify that public responder access exists.
 
         permissions = drive_service.permissions().list(
             fileId=form_id,
@@ -125,6 +120,7 @@ def enable_public_responder_access(
 def build_clarification_questions(questions):
 
     items = []
+    mappings = []
 
     for question in questions or []:
 
@@ -145,11 +141,17 @@ def build_clarification_questions(questions):
                 ""
             )
 
+            clarification_question_id = (
+                question.get("question_id")
+                or question.get("clarification_question_id")
+            )
+
         else:
 
             question_text = str(question)
             purpose = ""
             priority = ""
+            clarification_question_id = None
 
         question_text = str(question_text).strip()
 
@@ -189,7 +191,18 @@ def build_clarification_questions(questions):
 
         items.append(item)
 
-    return items
+        mappings.append({
+            "item_type": "CLARIFICATION",
+            "clarification_question_id": (
+                str(clarification_question_id)
+                if clarification_question_id
+                else None
+            ),
+            "feature_name": None,
+            "question_title": question_text
+        })
+
+    return items, mappings
 
 
 # ==========================================
@@ -199,6 +212,7 @@ def build_clarification_questions(questions):
 def build_developer_suggestion_questions(suggestions):
 
     items = []
+    mappings = []
 
     for suggestion in suggestions or []:
 
@@ -239,7 +253,7 @@ def build_developer_suggestion_questions(suggestions):
             description_parts
         )
 
-        # Client's decision about the suggested feature.
+        # Suggestion decision question.
 
         choice_item = {
             "title": question_title,
@@ -264,13 +278,22 @@ def build_developer_suggestion_questions(suggestions):
 
         items.append(choice_item)
 
-        # Optional comments about the suggested feature.
+        mappings.append({
+            "item_type": "SUGGESTION_DECISION",
+            "clarification_question_id": None,
+            "feature_name": feature_name,
+            "question_title": question_title
+        })
+
+        # Optional suggestion comment question.
+
+        comment_title = (
+            f"Additional comments about "
+            f"{feature_name} (optional)"
+        )
 
         comment_item = {
-            "title": (
-                f"Additional comments about "
-                f"{feature_name} (optional)"
-            ),
+            "title": comment_title,
             "questionItem": {
                 "question": {
                     "required": False,
@@ -283,7 +306,150 @@ def build_developer_suggestion_questions(suggestions):
 
         items.append(comment_item)
 
-    return items
+        mappings.append({
+            "item_type": "SUGGESTION_COMMENT",
+            "clarification_question_id": None,
+            "feature_name": feature_name,
+            "question_title": comment_title
+        })
+
+    return items, mappings
+
+
+# ==========================================
+# EXTRACT GOOGLE QUESTION IDENTIFIERS
+# ==========================================
+
+def build_question_mappings(
+    final_form,
+    item_metadata
+):
+
+    google_items = final_form.get(
+        "items", []
+    ) or []
+
+    if len(google_items) != len(item_metadata):
+        raise RuntimeError(
+            "Google Form question mapping failed. "
+            "The number of generated items does not match "
+            "the number of saved question mappings."
+        )
+
+    mappings = []
+
+    for google_item, metadata in zip(
+        google_items,
+        item_metadata
+    ):
+
+        google_item_id = google_item.get(
+            "itemId"
+        )
+
+        question_item = google_item.get(
+            "questionItem", {}
+        )
+
+        question = question_item.get(
+            "question", {}
+        )
+
+        google_question_id = question.get(
+            "questionId"
+        )
+
+        if not google_item_id or not google_question_id:
+            raise RuntimeError(
+                "Google did not return an item ID or "
+                "question ID for a generated form item."
+            )
+
+        mappings.append({
+            "google_item_id": google_item_id,
+            "google_question_id": google_question_id,
+            "item_type": metadata["item_type"],
+            "clarification_question_id": (
+                metadata.get("clarification_question_id")
+            ),
+            "feature_name": metadata.get(
+                "feature_name"
+            ),
+            "question_title": metadata["question_title"]
+        })
+
+    return mappings
+
+
+# ==========================================
+# RETRIEVE QUESTIONS FROM EXISTING FORM
+# ==========================================
+
+def retrieve_existing_form_questions(
+    encrypted_refresh_token,
+    form_id
+):
+
+    if not form_id:
+        raise ValueError(
+            "Google Form ID is required."
+        )
+
+    forms_service = get_google_forms_service(
+        encrypted_refresh_token
+    )
+
+    try:
+
+        form = forms_service.forms().get(
+            formId=form_id
+        ).execute()
+
+        google_items = form.get(
+            "items", []
+        ) or []
+
+        mappings = []
+
+        for item in google_items:
+
+            question_item = item.get(
+                "questionItem", {}
+            )
+
+            question = question_item.get(
+                "question", {}
+            )
+
+            google_item_id = item.get(
+                "itemId"
+            )
+
+            google_question_id = question.get(
+                "questionId"
+            )
+
+            question_title = item.get(
+                "title", ""
+            )
+
+            if not google_item_id or not google_question_id:
+                continue
+
+            mappings.append({
+                "google_item_id": google_item_id,
+                "google_question_id": google_question_id,
+                "question_title": question_title
+            })
+
+        return mappings
+
+    except HttpError as error:
+
+        raise RuntimeError(
+            "Unable to retrieve questions from the existing "
+            f"Google Form. Google API error: {error}"
+        ) from error
 
 
 # ==========================================
@@ -323,21 +489,25 @@ def create_client_clarification_form(
             + str(project_overview)
         )
 
-    form_items = []
-
-    form_items.extend(
+    clarification_items, clarification_mappings = (
         build_clarification_questions(
             clarification_questions
         )
     )
 
-    form_items.extend(
+    suggestion_items, suggestion_mappings = (
         build_developer_suggestion_questions(
             developer_suggestions
         )
     )
 
-    # Validate before creating a Google Form.
+    form_items = (
+        clarification_items + suggestion_items
+    )
+
+    item_metadata = (
+        clarification_mappings + suggestion_mappings
+    )
 
     if not form_items:
         raise ValueError(
@@ -365,7 +535,9 @@ def create_client_clarification_form(
         }
     ).execute()
 
-    form_id = created_form.get("formId")
+    form_id = created_form.get(
+        "formId"
+    )
 
     if not form_id:
         raise RuntimeError(
@@ -390,16 +562,14 @@ def create_client_clarification_form(
 
     for index, item in enumerate(form_items):
 
-        requests.append(
-            {
-                "createItem": {
-                    "item": item,
-                    "location": {
-                        "index": index
-                    }
+        requests.append({
+            "createItem": {
+                "item": item,
+                "location": {
+                    "index": index
                 }
             }
-        )
+        })
 
     forms_service.forms().batchUpdate(
         formId=form_id,
@@ -435,7 +605,7 @@ def create_client_clarification_form(
     )
 
     # --------------------------------------
-    # STEP 7: RETRIEVE FORM LINKS
+    # STEP 7: RETRIEVE FORM DETAILS
     # --------------------------------------
 
     final_form = forms_service.forms().get(
@@ -458,7 +628,16 @@ def create_client_clarification_form(
         )
 
     # --------------------------------------
-    # STEP 8: RETURN FORM DETAILS
+    # STEP 8: EXTRACT QUESTION MAPPINGS
+    # --------------------------------------
+
+    question_mappings = build_question_mappings(
+        final_form,
+        item_metadata
+    )
+
+    # --------------------------------------
+    # STEP 9: RETURN FORM DETAILS
     # --------------------------------------
 
     return {
@@ -467,5 +646,60 @@ def create_client_clarification_form(
         "responder_url": responder_url,
         "edit_url": edit_url,
         "question_count": len(form_items),
+        "question_mappings": question_mappings,
         "public_access_enabled": True
     }
+# ==========================================
+# RETRIEVE GOOGLE FORM RESPONSES
+# ==========================================
+
+def retrieve_google_form_responses(
+    encrypted_refresh_token,
+    form_id
+):
+
+    if not form_id:
+        raise ValueError(
+            "Google Form ID is required."
+        )
+
+    forms_service = get_google_forms_service(
+        encrypted_refresh_token
+    )
+
+    responses = []
+    page_token = None
+
+    try:
+
+        while True:
+
+            request_args = {
+                "formId": form_id,
+                "pageSize": 500
+            }
+
+            if page_token:
+                request_args["pageToken"] = page_token
+
+            result = forms_service.forms().responses().list(
+                **request_args
+            ).execute()
+
+            responses.extend(
+                result.get("responses", [])
+            )
+
+            page_token = result.get("nextPageToken")
+
+            if not page_token:
+                break
+
+        return responses
+
+    except HttpError as error:
+
+        raise RuntimeError(
+            "Unable to retrieve Google Form responses. "
+            f"Google API error: {error}"
+        ) from error

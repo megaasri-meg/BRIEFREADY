@@ -104,6 +104,121 @@
             <div id="briefDeveloperSuggestions"></div>
         </section>
 
+             <!-- CLIENT RESPONSES -->
+<section class="brief-section client-responses-section">
+
+    <div class="section-heading">
+        <h2>Client Responses</h2>
+        <p>
+            Answers submitted by your client through the
+            Google clarification form.
+        </p>
+    </div>
+
+    <div id="clientResponses">
+        <p>Loading client responses...</p>
+    </div>
+
+</section>
+
+
+<!-- AI BRIEF ENHANCEMENT CARD -->
+<section class="ai-enhancement-card">
+
+    <div class="ai-enhancement-content">
+
+        <div class="ai-enhancement-icon">
+            ✦
+        </div>
+
+        <div class="ai-enhancement-text">
+
+            <span class="ai-enhancement-label">
+                AI-POWERED FEATURE
+            </span>
+
+            <h2>Refine Your Project Brief</h2>
+
+            <p>
+                Turn your client's answers into meaningful
+                project brief updates. BRIEFREADY analyses
+                their responses, identifies resolved
+                requirements and highlights what still
+                needs clarification.
+            </p>
+
+            <div class="ai-enhancement-benefits">
+
+                <span>✓ Updated requirements</span>
+
+                <span>✓ Refined deliverables</span>
+
+                <span>✓ Follow-up questions</span>
+
+            </div>
+
+            <button
+                id="updateBriefFromResponsesButton"
+                class="update-brief-button"
+                type="button"
+            >
+                <span>✦</span>
+                Update Project Brief
+            </button>
+
+            <div
+                id="briefUpdateMessage"
+                class="ai-enhancement-message"
+                aria-live="polite"
+            ></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI BRIEF UPDATE REVIEW -->
+<section
+    id="briefUpdateReview"
+    class="brief-update-section"
+    hidden
+>
+
+    <h2>Review Proposed Brief Updates</h2>
+
+    <p>
+        BRIEFREADY has analysed the client's answers.
+        Review the proposed changes before accepting them.
+    </p>
+
+    <div id="briefUpdateSummary"></div>
+
+    <div id="briefUpdateChanges"></div>
+
+    <div class="brief-update-actions">
+
+        <button
+            id="acceptBriefUpdateButton"
+            class="accept-brief-update"
+            type="button"
+        >
+            Accept Proposed Updates
+        </button>
+
+        <button
+            id="rejectBriefUpdateButton"
+            class="reject-brief-update"
+            type="button"
+        >
+            Reject Updates
+        </button>
+
+    </div>
+
+</section>
+
         <!-- ACTION BUTTONS -->
         <div class="results-actions">
 

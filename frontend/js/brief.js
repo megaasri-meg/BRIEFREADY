@@ -40,6 +40,7 @@ const saveButton = document.getElementById("saveBriefButton");
 const cancelButton = document.getElementById("cancelEditButton");
 const saveMessage = document.getElementById("briefSaveMessage");
 
+
 // ==========================================
 // GOOGLE FORMS ELEMENTS
 // ==========================================
@@ -711,6 +712,8 @@ function enableEditMode() {
 
     renderBrief();
 
+    loadClientResponses(currentProject.projectId);
+
     editButton.hidden = true;
     saveButton.hidden = false;
     cancelButton.hidden = false;
@@ -732,6 +735,9 @@ function cancelEditing() {
     isEditing = false;
 
     renderBrief();
+
+    // Reload client responses after cancelling edits.
+    loadClientResponses(currentProject.projectId);
 
     editButton.hidden = false;
     saveButton.hidden = true;
@@ -1017,6 +1023,9 @@ async function loadProjectBrief() {
         isEditing = false;
 
         renderBrief();
+
+        // LOAD CLIENT RESPONSES AUTOMATICALLY
+        await loadClientResponses(currentProject.projectId);
 
         editButton.hidden = false;
         saveButton.hidden = true;
@@ -1325,6 +1334,7 @@ function buildBriefText() {
     return lines.join("\n");
 }
 
+
 // ==========================================
 // GENERATE CLIENT CLARIFICATION GOOGLE FORM
 // ==========================================
@@ -1428,6 +1438,8 @@ async function generateGoogleForm() {
             "Generate Client Clarification Form";
     }
 }
+
+
 // ==========================================
 // COPY GOOGLE FORM LINK
 // ==========================================
@@ -1451,6 +1463,7 @@ copyGoogleFormLinkButton.addEventListener("click", async function () {
             "Unable to copy the link. Please copy it manually.";
     }
 });
+
 
 // ==========================================
 // COPY PROJECT BRIEF
@@ -1620,3 +1633,446 @@ cancelButton.addEventListener("click", cancelEditing);
 // ==========================================
 
 loadProjectBrief();
+
+
+// ==========================================
+// LOAD CLIENT RESPONSES
+// ==========================================
+
+async function loadClientResponses(projectId) {
+
+    const responsesContainer = document.getElementById("clientResponses");
+
+    if (!responsesContainer || !projectId) {
+        return;
+    }
+
+    const token = localStorage.getItem("briefreadyToken");
+
+    try {
+
+        responsesContainer.innerHTML = `
+            <p class="client-responses-empty">
+                Loading client responses...
+            </p>
+        `;
+
+        const response = await fetch(
+            `${API_BASE_URL}/questionnaires/projects/${encodeURIComponent(projectId)}/responses`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(
+                data.message || "Unable to load client responses."
+            );
+        }
+
+        if (!data.responses || data.responses.length === 0) {
+
+            responsesContainer.innerHTML = `
+                <p class="client-responses-empty">
+                    No client responses have been received yet.
+                </p>
+            `;
+
+            return;
+        }
+
+        responsesContainer.innerHTML = data.responses.map(item => {
+
+            const question = escapeResponseHtml(
+                item.question || "Unknown question"
+            );
+
+            const answer = escapeResponseHtml(
+                item.answer || "No answer provided"
+            );
+
+            const responseType =
+                item.item_type === "DEVELOPER_SUGGESTION"
+                    ? "Developer Suggestion"
+                    : "Clarification";
+
+            const submittedDate = item.submitted_at
+                ? new Date(item.submitted_at).toLocaleString()
+                : "Date unavailable";
+
+            return `
+                <div class="client-response-card">
+
+                    <div class="client-response-header">
+
+                        <span class="client-response-type">
+                            ${responseType}
+                        </span>
+
+                    </div>
+
+                    <h3 class="client-response-question">
+                        ${question}
+                    </h3>
+
+                    <div class="client-response-answer">
+                        ${answer}
+                    </div>
+
+                    <span class="client-response-date">
+                        Submitted: ${submittedDate}
+                    </span>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error("CLIENT RESPONSES ERROR:", error);
+
+        responsesContainer.innerHTML = `
+            <p class="client-responses-empty">
+                Unable to load client responses. Please try again.
+            </p>
+        `;
+    }
+}
+
+// ==========================================
+// ESCAPE HTML
+// ==========================================
+
+function escapeResponseHtml(value) {
+
+    return String(value).replace(/[&<>"']/g, character => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+    });
+}
+
+// ==========================================
+// AI BRIEF UPDATE USING CLIENT RESPONSES
+// ==========================================
+
+let proposedBriefUpdate = null;
+
+
+// ==========================================
+// REQUEST AI BRIEF UPDATE
+// ==========================================
+
+async function requestBriefUpdate() {
+
+    const updateButton = document.getElementById(
+        "updateBriefFromResponsesButton"
+    );
+
+    const message = document.getElementById(
+        "briefUpdateMessage"
+    );
+
+    const reviewSection = document.getElementById(
+        "briefUpdateReview"
+    );
+
+    if (!currentProject || !token) {
+
+        showMessage("Please log in and select a project first.", true);
+
+        return;
+    }
+
+    try {
+
+        updateButton.disabled = true;
+        updateButton.textContent = "Analysing Client Responses...";
+
+        message.textContent =
+            "AI is analysing the client's answers and preparing a proposed brief.";
+
+        reviewSection.hidden = true;
+
+        const response = await fetch(
+            `${API_BASE_URL}/projects/${encodeURIComponent(currentProject.projectId)}/brief/update-from-responses`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+
+            throw new Error(
+                data.message || "Unable to generate updated brief."
+            );
+        }
+
+        proposedBriefUpdate = data.proposed_brief;
+
+        renderBriefUpdateReview(data);
+
+        message.textContent =
+            "AI analysis completed. Please review the proposed changes.";
+
+    } catch (error) {
+
+        console.error("AI BRIEF UPDATE ERROR:", error);
+
+        message.textContent =
+            error.message || "Unable to generate the updated brief.";
+
+    } finally {
+
+        updateButton.disabled = false;
+
+        updateButton.textContent =
+            "Update Brief Using Client Responses";
+    }
+}
+
+
+// ==========================================
+// DISPLAY PROPOSED CHANGES
+// ==========================================
+
+function renderBriefUpdateReview(data) {
+
+    const reviewSection = document.getElementById(
+        "briefUpdateReview"
+    );
+
+    const summaryContainer = document.getElementById(
+        "briefUpdateSummary"
+    );
+
+    const changesContainer = document.getElementById(
+        "briefUpdateChanges"
+    );
+
+    const changes = data.changes || [];
+
+    summaryContainer.innerHTML = `
+        <div class="brief-update-summary">
+
+            <h3>Update Summary</h3>
+
+            <p>
+                ${data.responses_used || 0}
+                client responses analysed.
+            </p>
+
+            <p>
+                ${changes.length}
+                proposed changes identified.
+            </p>
+
+        </div>
+    `;
+
+    if (changes.length === 0) {
+
+        changesContainer.innerHTML = `
+            <p>No changes were identified.</p>
+        `;
+
+    } else {
+
+        changesContainer.innerHTML = changes.map(change => {
+
+            const item = escapeResponseHtml(
+                change.item || "Unnamed item"
+            );
+
+            const reason = escapeResponseHtml(
+                change.reason || ""
+            );
+
+            const answer = escapeResponseHtml(
+                change.client_answer || ""
+            );
+
+            const changeType = escapeResponseHtml(
+                change.change_type || "UPDATED"
+            );
+
+            const section = escapeResponseHtml(
+                change.section || ""
+            );
+
+            return `
+                <div class="brief-update-change">
+
+                    <span class="client-response-type">
+                        ${changeType}
+                    </span>
+
+                    <h3>${item}</h3>
+
+                    <p>
+                        <strong>Section:</strong>
+                        ${section}
+                    </p>
+
+                    <p>
+                        <strong>Client answer:</strong>
+                        ${answer}
+                    </p>
+
+                    <p>
+                        <strong>Reason:</strong>
+                        ${reason}
+                    </p>
+
+                </div>
+            `;
+
+        }).join("");
+    }
+
+    reviewSection.hidden = false;
+
+    reviewSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// ==========================================
+// ACCEPT PROPOSED BRIEF UPDATE
+// ==========================================
+
+function acceptBriefUpdate() {
+
+    if (!proposedBriefUpdate) {
+
+        showMessage("No proposed brief update is available.", true);
+
+        return;
+    }
+
+    if (isEditing) {
+
+        const confirmAccept = confirm(
+            "You currently have unsaved edits. Accepting the AI proposal will replace those edits. Continue?"
+        );
+
+        if (!confirmAccept) {
+            return;
+        }
+    }
+
+    // Preserve existing information.
+    const existingVagueTerms =
+        briefContent?.vague_terms || [];
+
+    const existingSuggestions =
+        briefContent?.developer_suggestions || [];
+
+    // Copy the AI proposal.
+    briefContent = cloneData(proposedBriefUpdate);
+
+    // Preserve information not modified by the AI endpoint.
+    briefContent.vague_terms =
+        proposedBriefUpdate.vague_terms || existingVagueTerms;
+
+    briefContent.developer_suggestions =
+        proposedBriefUpdate.developer_suggestions ||
+        existingSuggestions;
+
+    // Remove unrelated text accidentally appended by the AI.
+    briefContent.project_overview =
+        (briefContent.project_overview || "")
+            .replace(/\s*i am editing it\s*$/i, "")
+            .trim();
+
+    // Enter the existing editing workflow.
+    isEditing = true;
+
+    renderBrief();
+
+    editButton.hidden = true;
+    saveButton.hidden = false;
+    cancelButton.hidden = false;
+
+    document.getElementById("briefUpdateReview").hidden = true;
+
+    proposedBriefUpdate = null;
+
+    showMessage(
+        "Proposed AI updates accepted. Review and edit the brief, then click Save Changes."
+    );
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+// ==========================================
+// REJECT PROPOSED BRIEF UPDATE
+// ==========================================
+
+function rejectBriefUpdate() {
+
+    proposedBriefUpdate = null;
+
+    document.getElementById(
+        "briefUpdateReview"
+    ).hidden = true;
+
+    document.getElementById(
+        "briefUpdateMessage"
+    ).textContent = "Proposed updates rejected. Your saved brief remains unchanged.";
+
+}
+
+
+// ==========================================
+// AI UPDATE BUTTON EVENTS
+// ==========================================
+
+document.getElementById(
+    "updateBriefFromResponsesButton"
+).addEventListener(
+    "click",
+    requestBriefUpdate
+);
+
+
+document.getElementById(
+    "acceptBriefUpdateButton"
+).addEventListener(
+    "click",
+    acceptBriefUpdate
+);
+
+
+document.getElementById(
+    "rejectBriefUpdateButton"
+).addEventListener(
+    "click",
+    rejectBriefUpdate
+);

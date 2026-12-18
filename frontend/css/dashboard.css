@@ -1008,3 +1008,334 @@
         text-align: center;
     }
 }
+/* ==========================================
+   CLIENT RESPONSES
+========================================== */
+
+.client-responses-section {
+    margin-top: 25px;
+}
+
+.client-responses-section > p {
+    color: #756b68;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+#clientResponses {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.client-response-card {
+    background: var(--warm-white);
+    border: 1px solid #e9e5df;
+    border-left: 4px solid var(--carafe);
+    border-radius: 7px;
+    padding: 20px;
+    transition: box-shadow 0.2s ease;
+}
+
+.client-response-card:hover {
+    box-shadow: 0 4px 14px rgba(94, 71, 73, 0.08);
+}
+
+.client-response-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.client-response-type {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #e8eee4;
+    color: #52664d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.client-response-question {
+    margin-bottom: 8px;
+    color: var(--carafe);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.client-response-answer {
+    padding: 13px 15px;
+    background: white;
+    border: 1px solid #eee9e3;
+    border-radius: 5px;
+    color: var(--deep-brown);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.client-response-date {
+    display: block;
+    margin-top: 12px;
+    color: #8a817e;
+    font-size: 12px;
+}
+
+.client-responses-empty {
+    padding: 22px;
+    background: var(--warm-white);
+    border: 1px dashed #d8cec5;
+    border-radius: 7px;
+    color: #817572;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ==========================================
+   AI BRIEF ENHANCEMENT CARD
+========================================== */
+
+.ai-enhancement-card {
+    position: relative;
+    margin: 35px 0;
+    padding: 35px;
+    background: linear-gradient(
+        120deg,
+        #f3f6ef 0%,
+        #fbfaf7 100%
+    );
+    border: 1px solid #dce5d7;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.ai-enhancement-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 850px;
+}
+
+.ai-enhancement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 55px;
+    height: 55px;
+    background: #dce8d7;
+    color: #52664d;
+    border-radius: 14px;
+    font-size: 30px;
+}
+
+.ai-enhancement-text {
+    flex: 1;
+}
+
+.ai-enhancement-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #71866a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.ai-enhancement-text h2 {
+    margin-bottom: 12px;
+    color: var(--carafe);
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.ai-enhancement-text > p {
+    max-width: 680px;
+    margin-bottom: 20px;
+    color: #766b66;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.ai-enhancement-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 24px;
+}
+
+.ai-enhancement-benefits span {
+    color: #63765b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.update-brief-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 6px;
+    background: var(--carafe);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.update-brief-button:hover {
+    background: #493638;
+    transform: translateY(-2px);
+}
+
+.update-brief-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.ai-enhancement-message {
+    margin-top: 14px;
+    color: #63765b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+    .ai-enhancement-card {
+        padding: 23px 18px;
+    }
+
+    .ai-enhancement-content {
+        flex-direction: column;
+        gap: 17px;
+    }
+
+    .ai-enhancement-text h2 {
+        font-size: 25px;
+    }
+
+    .ai-enhancement-benefits {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .update-brief-button {
+        width: 100%;
+    }
+}
+/* ==========================================
+   AI BRIEF UPDATE REVIEW
+========================================== */
+
+.brief-update-section {
+    margin-top: 22px;
+    padding: 25px;
+    background: white;
+    border: 1px solid #e9e5df;
+    border-radius: 7px;
+}
+
+.brief-update-section h2 {
+    color: var(--carafe);
+    font-family: var(--font-heading);
+    font-size: 29px;
+    margin-bottom: 15px;
+}
+
+.brief-update-summary {
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #f1f5ee;
+    border-left: 4px solid #879b7d;
+    border-radius: 5px;
+    color: var(--deep-brown);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.brief-update-change {
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--warm-white);
+    border: 1px solid #e9e5df;
+    border-radius: 6px;
+}
+
+.brief-update-change h3 {
+    margin-bottom: 8px;
+    color: var(--carafe);
+    font-size: 16px;
+}
+
+.brief-update-change p {
+    color: var(--deep-brown);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.brief-update-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.brief-update-actions button {
+    padding: 11px 20px;
+    border-radius: 5px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.accept-brief-update {
+    background: var(--carafe);
+    color: white;
+    border: none;
+}
+
+.reject-brief-update {
+    background: white;
+    color: var(--carafe);
+    border: 1px solid var(--carafe);
+}
+
+/* ==========================================
+   RESPONSIVE CLIENT RESPONSES
+========================================== */
+
+@media (max-width: 600px) {
+
+    .client-response-card {
+        padding: 15px;
+    }
+
+    .client-response-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brief-update-actions {
+        flex-direction: column;
+    }
+
+    .brief-update-actions button {
+        width: 100%;
+    }
+
+    .update-brief-button {
+        width: 100%;
+    }
+}

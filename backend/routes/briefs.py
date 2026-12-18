@@ -6,6 +6,7 @@ from middleware.auth_middleware import require_auth
 from services.supabase_service import get_authenticated_supabase_client
 from services.analysis_service import get_saved_project_analysis
 from services.pdf_service import generate_project_brief_pdf
+from services.gemini_service import generate_brief_update_from_client_responses
 
 
 briefs_bp = Blueprint("briefs", __name__)
@@ -246,4 +247,261 @@ def download_project_brief(project_id):
         return jsonify({
             "status": "error",
             "message": "Unable to generate project brief PDF."
+        }), 500
+# ==========================================
+# GENERATE BRIEF UPDATE USING CLIENT RESPONSES
+# ==========================================
+
+@briefs_bp.route(
+    "/api/projects/<project_id>/brief/update-from-responses",
+    methods=["POST"]
+)
+@require_auth
+def update_brief_from_client_responses(project_id):
+
+    try:
+
+        supabase = get_authenticated_supabase_client(
+            g.access_token
+        )
+
+        # --------------------------------------
+        # STEP 1: VERIFY PROJECT OWNERSHIP
+        # --------------------------------------
+
+        project_response = (
+            supabase.table("projects")
+            .select(
+                "project_id, project_name, original_request"
+            )
+            .eq("project_id", project_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not project_response.data:
+
+            return jsonify({
+                "status": "error",
+                "message": "Project not found or access denied."
+            }), 404
+
+        project = project_response.data[0]
+
+        # --------------------------------------
+        # STEP 2: RETRIEVE CURRENT BRIEF
+        # --------------------------------------
+
+        brief_response = (
+            supabase.table("project_briefs")
+            .select("brief_content, version_number")
+            .eq("project_id", project_id)
+            .order("version_number", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        if brief_response.data:
+
+            current_brief = (
+                brief_response.data[0]["brief_content"] or {}
+            )
+
+        else:
+
+            current_brief = get_saved_project_analysis(
+                project_id,
+                g.access_token
+            )
+
+        # --------------------------------------
+        # STEP 3: RETRIEVE CLIENT RESPONSE MAPPINGS
+        # --------------------------------------
+
+        mappings_response = (
+            supabase.table("questionnaire_form_items")
+            .select("*")
+            .eq("project_id", project_id)
+            .execute()
+        )
+
+        mappings = mappings_response.data or []
+
+        if not mappings:
+
+            return jsonify({
+                "status": "error",
+                "message": "No client clarification form questions were found."
+            }), 400
+
+        form_item_ids = [
+            item["form_item_id"]
+            for item in mappings
+        ]
+
+        # --------------------------------------
+        # STEP 4: RETRIEVE IMPORTED CLIENT ANSWERS
+        # --------------------------------------
+
+        responses_response = (
+            supabase.table("client_responses")
+            .select("*")
+            .in_(
+                "questionnaire_form_item_id",
+                form_item_ids
+            )
+            .order("submitted_at")
+            .execute()
+        )
+
+        saved_responses = responses_response.data or []
+
+        if not saved_responses:
+
+            return jsonify({
+                "status": "error",
+                "message": "No client responses are available to update the brief."
+            }), 400
+
+        # --------------------------------------
+        # STEP 5: CONNECT ANSWERS TO QUESTIONS
+        # --------------------------------------
+
+        mapping_lookup = {
+            str(item["form_item_id"]): item
+            for item in mappings
+        }
+
+        client_responses = []
+
+        for answer in saved_responses:
+
+            mapping = mapping_lookup.get(
+                str(answer.get("questionnaire_form_item_id"))
+            )
+
+            if not mapping:
+                continue
+
+            answer_text = (
+                answer.get("answer") or ""
+            ).strip()
+
+            if not answer_text:
+                continue
+
+            client_responses.append({
+
+                "question": mapping.get(
+                    "question_title"
+                ),
+
+                "answer": answer_text,
+
+                "item_type": mapping.get(
+                    "item_type"
+                ),
+
+                "feature_name": mapping.get(
+                    "feature_name"
+                ),
+
+                "submitted_at": answer.get(
+                    "submitted_at"
+                )
+
+            })
+
+        if not client_responses:
+
+            return jsonify({
+                "status": "error",
+                "message": "No usable client answers were found."
+            }), 400
+
+        # --------------------------------------
+        # STEP 6: PRESERVE EXISTING OPTIONAL DATA
+        # --------------------------------------
+
+        original_analysis = get_saved_project_analysis(
+            project_id,
+            g.access_token
+        )
+
+        preserved_vague_terms = (
+            current_brief.get("vague_terms")
+            if "vague_terms" in current_brief
+            else original_analysis.get("vague_terms", [])
+        )
+
+        preserved_developer_suggestions = (
+            current_brief.get("developer_suggestions")
+            if "developer_suggestions" in current_brief
+            else original_analysis.get("developer_suggestions", [])
+        )
+
+        # --------------------------------------
+        # STEP 7: GENERATE AI PROPOSAL
+        # --------------------------------------
+
+        ai_result = generate_brief_update_from_client_responses(
+
+            project_name=project.get("project_name", ""),
+
+            original_request=project.get(
+                "original_request", ""
+            ),
+
+            current_brief=current_brief,
+
+            client_responses=client_responses
+
+        )
+
+        proposed_brief = ai_result.model_dump(
+            mode="json"
+        )
+
+        # Preserve information that this update should not rewrite.
+        proposed_brief["vague_terms"] = preserved_vague_terms
+
+        proposed_brief["developer_suggestions"] = (
+            preserved_developer_suggestions
+        )
+
+        # --------------------------------------
+        # STEP 8: RETURN PROPOSAL WITHOUT SAVING
+        # --------------------------------------
+
+        return jsonify({
+
+            "status": "success",
+
+            "message": "AI brief update generated successfully.",
+
+            "proposed_brief": proposed_brief,
+
+            "changes": [
+                change.model_dump(mode="json")
+                for change in ai_result.changes
+            ],
+
+            "responses_used": len(client_responses)
+
+        }), 200
+
+    except Exception as error:
+
+        import logging
+
+        logging.exception(
+            "Client-response brief update failed."
+        )
+
+        return jsonify({
+
+            "status": "error",
+
+            "message": str(error)
+
         }), 500
