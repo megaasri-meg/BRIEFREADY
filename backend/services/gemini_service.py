@@ -32,7 +32,7 @@ client = genai.Client(api_key=API_KEY)
 brief_update_client = genai.Client(
     api_key=API_KEY,
     http_options=types.HttpOptions(
-        timeout=12000,
+        timeout=30000,
         retry_options=types.HttpRetryOptions(
             attempts=1
         )
