@@ -29,6 +29,15 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
+brief_update_client = genai.Client(
+    api_key=API_KEY,
+    http_options=types.HttpOptions(
+        timeout=12000,
+        retry_options=types.HttpRetryOptions(
+            attempts=1
+        )
+    )
+)
 
 # ==========================================
 # RETRY CONFIGURATION
@@ -1118,7 +1127,7 @@ using the required JSON schema.
             model_name
         )
 
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, 2):
 
             try:
 
@@ -1126,10 +1135,10 @@ using the required JSON schema.
                     "Model %s: attempt %s/%s",
                     model_name,
                     attempt,
-                    MAX_ATTEMPTS
+                    1
                 )
 
-                response = client.models.generate_content(
+                response = brief_update_client.models.generate_content(
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
@@ -1168,11 +1177,9 @@ using the required JSON schema.
                         "Gemini could not update the project brief."
                     ) from error
 
-                if attempt < MAX_ATTEMPTS:
+                if attempt < 1:
 
-                    delay = RETRY_DELAYS[
-                        min(attempt - 1, len(RETRY_DELAYS) - 1)
-                    ]
+                    delay = 1
 
                     logger.warning(
                         "%s temporarily unavailable. "
