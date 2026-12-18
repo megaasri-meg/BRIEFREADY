@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,12 @@
     <link rel="stylesheet" href="css/dashboard.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 </head>
 
 <body class="results-page">
@@ -43,106 +49,119 @@
             ></textarea>
         </section>
 
-        <!-- PROJECT REQUIREMENTS -->
+        <!-- CONFIRMED REQUIREMENTS -->
         <section class="brief-section">
-
             <h2>Confirmed Requirements</h2>
             <p>Requirements explicitly identified in the original project request.</p>
-
             <div id="briefConfirmed"></div>
-
         </section>
 
+        <!-- UNCLEAR REQUIREMENTS -->
         <section class="brief-section">
-
             <h2>Unclear Requirements</h2>
             <p>Requirements that need additional information.</p>
-
             <div id="briefUnclear"></div>
-
         </section>
 
+        <!-- MISSING REQUIREMENTS -->
         <section class="brief-section">
-
             <h2>Missing Requirements</h2>
             <p>Important project details that have not yet been provided.</p>
-
             <div id="briefMissing"></div>
-
         </section>
 
-        <!-- VAGUE TERMS DETECTED -->
-<section class="brief-section">
-
-    <h2>Vague Terms Detected</h2>
-
-    <p>
-        Words and expressions in the original request that need
-        more specific definitions or measurable expectations.
-    </p>
-
-    <div id="briefVagueTerms"></div>
-
-</section>
+        <!-- VAGUE TERMS -->
+        <section class="brief-section">
+            <h2>Vague Terms Detected</h2>
+            <p>
+                Words and expressions in the original request that need
+                more specific definitions or measurable expectations.
+            </p>
+            <div id="briefVagueTerms"></div>
+        </section>
 
         <!-- DELIVERABLES -->
         <section class="brief-section">
-
             <h2>Deliverables Checklist</h2>
             <p>Expected outputs identified during project analysis.</p>
-
             <div id="briefDeliverables"></div>
-
         </section>
 
         <!-- CLARIFICATION QUESTIONS -->
         <section class="brief-section">
-
             <h2>Pending Clarifications</h2>
             <p>Questions that should be answered before project development.</p>
-
             <div id="briefQuestions"></div>
-
         </section>
 
-        <!-- DEVELOPER-SUGGESTED FEATURES -->
-<section class="brief-section developer-brief-section">
-
-    <h2>Optional Developer Suggestions</h2>
-
-    <p>
-        Additional feature ideas suggested from a developer's perspective.
-        These are optional recommendations and are not confirmed project requirements.
-    </p>
-
-    <div id="briefDeveloperSuggestions"></div>
-
-</section>
+        <!-- DEVELOPER SUGGESTIONS -->
+        <section class="brief-section developer-brief-section">
+            <h2>Optional Developer Suggestions</h2>
+            <p>
+                Additional feature ideas suggested from a developer's perspective.
+                These are optional recommendations and are not confirmed project requirements.
+            </p>
+            <div id="briefDeveloperSuggestions"></div>
+        </section>
 
         <!-- ACTION BUTTONS -->
         <div class="results-actions">
 
-            <button id="editBriefButton" class="secondary-button" type="button">
+            <button
+                id="editBriefButton"
+                class="secondary-button"
+                type="button"
+            >
                 Edit Brief
             </button>
 
-            <button id="saveBriefButton" class="primary-button" type="button" hidden>
+            <button
+                id="saveBriefButton"
+                class="primary-button"
+                type="button"
+                hidden
+            >
                 Save Changes
             </button>
 
-            <button id="cancelEditButton" class="secondary-button" type="button" hidden>
+            <button
+                id="generateGoogleFormButton"
+                class="primary-button"
+                type="button"
+            >
+                Generate Client Clarification Form
+            </button>
+
+            <button
+                id="cancelEditButton"
+                class="secondary-button"
+                type="button"
+                hidden
+            >
                 Cancel Editing
             </button>
 
-            <button id="copyBriefButton" class="secondary-button" type="button">
+            <button
+                id="copyBriefButton"
+                class="secondary-button"
+                type="button"
+            >
                 Copy Brief
             </button>
 
-            <button id="downloadBriefButton" class="primary-button" type="button">
+            <button
+                id="downloadBriefButton"
+                class="primary-button"
+                type="button"
+            >
                 Download Brief
             </button>
 
-            <button id="printBriefButton" class="secondary-button" type="button">
+            <button
+                id="printBriefButton"
+                class="secondary-button"
+                type="button"
+            >
                 Print / Save as PDF
             </button>
 
@@ -154,6 +173,94 @@
 
         <p id="briefSaveMessage" role="status"></p>
 
+        <!-- GOOGLE FORM STATUS MESSAGE -->
+        <div
+            id="googleFormMessage"
+            class="google-form-message"
+            role="status"
+        ></div>
+
+        <!-- GOOGLE FORM SUCCESS CARD -->
+        <section
+            id="googleFormResult"
+            class="google-form-card"
+            hidden
+        >
+
+            <!-- CARD HEADER -->
+            <div class="google-form-card-header">
+
+                <div class="google-form-success-icon">
+                    ✓
+                </div>
+
+                <div class="google-form-heading">
+
+                    <span class="google-form-eyebrow">
+                        CLIENT COMMUNICATION
+                    </span>
+
+                    <h2>Your clarification form is ready.</h2>
+
+                    <p>
+                        Your Google Form has been created successfully.
+                        Share the link below with your client to collect
+                        the missing project details.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- FORM LINK -->
+            <div class="google-form-link-section">
+
+                <label for="googleFormLink">
+                    CLIENT FORM LINK
+                </label>
+
+                <div class="google-form-link-wrapper">
+
+                    <input
+                        type="text"
+                        id="googleFormLink"
+                        readonly
+                        aria-label="Client clarification form link"
+                    >
+
+                    <button
+                        id="copyGoogleFormLink"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        Copy Link
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CARD FOOTER -->
+            <div class="google-form-card-footer">
+
+                <span class="google-form-access-note">
+                    Public link · Accessible to your client
+                </span>
+
+                <a
+                    id="openGoogleFormLink"
+                    class="primary-button"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Open Google Form →
+                </a>
+
+            </div>
+
+        </section>
+
     </main>
 
     <!-- SCRIPTS -->
@@ -161,4 +268,5 @@
     <script src="js/brief.js"></script>
 
 </body>
+
 </html>

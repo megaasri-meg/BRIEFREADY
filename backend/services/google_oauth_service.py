@@ -12,6 +12,7 @@ from itsdangerous import (
 
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
+from google.oauth2.credentials import Credentials
 
 from config.settings import Config
 
@@ -20,7 +21,8 @@ GOOGLE_SCOPES = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/forms.body",
-    "https://www.googleapis.com/auth/forms.responses.readonly"
+    "https://www.googleapis.com/auth/forms.responses.readonly",
+    "https://www.googleapis.com/auth/drive.file"
 ]
 
 # ==========================================
@@ -84,6 +86,29 @@ def decrypt_google_token(encrypted_token):
 
     return decrypted_token.decode()
 
+# ==========================================
+# BUILD GOOGLE API CREDENTIALS
+# ==========================================
+
+def get_google_api_credentials(encrypted_refresh_token):
+
+    if not encrypted_refresh_token:
+        raise ValueError("Google refresh token is missing.")
+
+    refresh_token = decrypt_google_token(
+        encrypted_refresh_token
+    )
+
+    credentials = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=Config.GOOGLE_CLIENT_ID,
+        client_secret=Config.GOOGLE_CLIENT_SECRET,
+        scopes=GOOGLE_SCOPES
+    )
+
+    return credentials
 
 # ==========================================
 # GENERATE GOOGLE AUTHORIZATION URL

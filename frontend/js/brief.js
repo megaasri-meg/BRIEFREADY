@@ -40,6 +40,34 @@ const saveButton = document.getElementById("saveBriefButton");
 const cancelButton = document.getElementById("cancelEditButton");
 const saveMessage = document.getElementById("briefSaveMessage");
 
+// ==========================================
+// GOOGLE FORMS ELEMENTS
+// ==========================================
+
+const generateGoogleFormButton = document.getElementById(
+    "generateGoogleFormButton"
+);
+
+const googleFormMessage = document.getElementById(
+    "googleFormMessage"
+);
+
+const googleFormResult = document.getElementById(
+    "googleFormResult"
+);
+
+const googleFormLink = document.getElementById(
+    "googleFormLink"
+);
+
+const copyGoogleFormLinkButton = document.getElementById(
+    "copyGoogleFormLink"
+);
+
+const openGoogleFormLink = document.getElementById(
+    "openGoogleFormLink"
+);
+
 
 // ==========================================
 // PROJECT DATA
@@ -1297,6 +1325,132 @@ function buildBriefText() {
     return lines.join("\n");
 }
 
+// ==========================================
+// GENERATE CLIENT CLARIFICATION GOOGLE FORM
+// ==========================================
+
+async function generateGoogleForm() {
+
+    if (!currentProject || !currentProject.projectId || !token) {
+
+        googleFormMessage.textContent =
+            "Please log in and select a project first.";
+
+        return;
+    }
+
+    if (isEditing) {
+
+        googleFormMessage.textContent =
+            "Please save or cancel your changes before generating the form.";
+
+        return;
+    }
+
+    try {
+
+        generateGoogleFormButton.disabled = true;
+
+        generateGoogleFormButton.textContent =
+            "Generating Google Form...";
+
+        googleFormMessage.textContent =
+            "Creating your client's clarification form. Please wait.";
+
+        googleFormResult.hidden = true;
+
+        const response = await fetch(
+            `${API_BASE_URL}/questionnaires/projects/${currentProject.projectId}/google-form`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const responseData = await response.json();
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("briefreadyToken");
+            localStorage.removeItem("briefreadyUser");
+
+            alert("Your session has expired. Please log in again.");
+
+            window.location.href = "login.html";
+
+            return;
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                responseData.message ||
+                "Unable to generate the Google Form."
+            );
+        }
+
+        // Backend returns form details inside questionnaire.
+        const questionnaire = responseData.questionnaire;
+
+        if (!questionnaire || !questionnaire.responder_url) {
+
+            throw new Error(
+                "Google Form was created, but its sharing link is missing."
+            );
+        }
+
+        // Display the client-facing responder link.
+        googleFormLink.value = questionnaire.responder_url;
+
+        openGoogleFormLink.href = questionnaire.responder_url;
+
+        googleFormResult.hidden = false;
+
+        googleFormMessage.textContent =
+            "Your client clarification form was created successfully!";
+
+    } catch (error) {
+
+        console.error("Google Form generation error:", error);
+
+        googleFormMessage.textContent =
+            error.message || "Unable to generate the Google Form.";
+
+    } finally {
+
+        generateGoogleFormButton.disabled = false;
+
+        generateGoogleFormButton.textContent =
+            "Generate Client Clarification Form";
+    }
+}
+// ==========================================
+// COPY GOOGLE FORM LINK
+// ==========================================
+
+copyGoogleFormLinkButton.addEventListener("click", async function () {
+
+    try {
+
+        await navigator.clipboard.writeText(
+            googleFormLink.value
+        );
+
+        googleFormMessage.textContent =
+            "Google Form link copied successfully!";
+
+    } catch (error) {
+
+        console.error("Google Form copy error:", error);
+
+        googleFormMessage.textContent =
+            "Unable to copy the link. Please copy it manually.";
+    }
+});
 
 // ==========================================
 // COPY PROJECT BRIEF
@@ -1450,6 +1604,11 @@ downloadButton.addEventListener("click", async function () {
 // ==========================================
 
 editButton.addEventListener("click", enableEditMode);
+
+generateGoogleFormButton.addEventListener(
+    "click",
+    generateGoogleForm
+);
 
 saveButton.addEventListener("click", saveBrief);
 

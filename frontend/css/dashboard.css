@@ -816,3 +816,195 @@
         font-size: 13px;
     }
 }
+
+/* =========================================
+   GOOGLE FORM SUCCESS CARD
+========================================= */
+
+.google-form-message {
+    margin-top: 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--carafe);
+}
+
+.google-form-card[hidden] {
+    display: none !important;
+}
+
+.google-form-card {
+    margin-top: 28px;
+    padding: 32px;
+    background: #faf9f6;
+    border: 1px solid #e6dfd9;
+    border-left: 5px solid var(--carafe);
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(50, 35, 35, 0.06);
+    animation: googleFormAppear 0.35s ease;
+}
+
+.google-form-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.google-form-success-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mint);
+    color: var(--carafe);
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.google-form-heading {
+    flex: 1;
+}
+
+.google-form-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #887574;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.google-form-heading h2 {
+    margin: 0 0 9px;
+    color: var(--carafe);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.google-form-heading p {
+    margin: 0;
+    color: #716665;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.google-form-link-section {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #eee8e3;
+    border-radius: 6px;
+}
+
+.google-form-link-section label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--carafe);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.google-form-link-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.google-form-link-wrapper input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid #ddd4cf;
+    border-radius: 4px;
+    background: #faf9f6;
+    color: #514546;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+}
+
+.google-form-link-wrapper input:focus {
+    border-color: var(--carafe);
+}
+
+.google-form-link-wrapper button {
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.google-form-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.google-form-access-note {
+    color: #7c8c78;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.google-form-card-footer a {
+    white-space: nowrap;
+}
+
+@keyframes googleFormAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .google-form-card {
+        padding: 22px 17px;
+    }
+
+    .google-form-card-header {
+        gap: 12px;
+    }
+
+    .google-form-heading h2 {
+        font-size: 26px;
+    }
+
+    .google-form-link-section {
+        padding: 16px;
+    }
+
+    .google-form-link-wrapper {
+        flex-direction: column;
+    }
+
+    .google-form-link-wrapper button {
+        width: 100%;
+    }
+
+    .google-form-card-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .google-form-card-footer a {
+        width: 100%;
+        text-align: center;
+    }
+}
