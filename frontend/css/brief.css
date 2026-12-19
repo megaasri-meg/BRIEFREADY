@@ -1,0 +1,691 @@
+/* ==========================================
+   BRIEFREADY — EDITORIAL BRIEF REDESIGN
+   ========================================== */
+
+:root {
+    --brief-bg: #F8F6F2;
+    --brief-card: #FFFFFF;
+    --brief-primary: #5E4749;
+    --brief-primary-dark: #493638;
+    --brief-mint: #DBE8D8;
+    --brief-text: #30292A;
+    --brief-muted: #827879;
+    --brief-border: #EAE5DF;
+    --brief-green: #54765A;
+    --brief-green-bg: #EDF4EB;
+    --brief-amber: #A47732;
+    --brief-amber-bg: #FBF3E5;
+    --brief-red: #985B61;
+    --brief-red-bg: #F8ECEC;
+    --brief-shadow: 0 8px 30px rgba(66, 47, 48, 0.045);
+}
+
+/* PAGE */
+
+body.results-page {
+    background: var(--brief-bg);
+    color: var(--brief-text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.results-page .results-container {
+    width: min(1120px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 52px 0 90px;
+}
+
+/* NAVIGATION */
+
+.results-page .dashboard-navbar {
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--brief-border);
+    backdrop-filter: blur(12px);
+}
+
+/* PAGE HEADING */
+
+.results-page .results-heading {
+    margin-bottom: 38px;
+}
+
+.results-page .results-heading h1 {
+    color: var(--brief-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 5vw, 54px);
+    font-weight: 600;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    letter-spacing: -0.8px;
+}
+
+.results-page .results-heading p {
+    color: var(--brief-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* PROJECT OVERVIEW */
+
+.results-page .original-request {
+    background: var(--brief-card);
+    border: 1px solid var(--brief-border);
+    border-radius: 16px;
+    padding: 30px 32px;
+    margin-bottom: 30px;
+    box-shadow: var(--brief-shadow);
+}
+
+.results-page .original-request h2 {
+    color: var(--brief-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.results-page #briefProjectName {
+    color: var(--brief-text);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.results-page #briefOverview {
+    color: var(--brief-muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+/* GENERAL SECTIONS */
+
+.results-page .brief-section {
+    background: var(--brief-card);
+    border: 1px solid var(--brief-border);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    box-shadow: var(--brief-shadow);
+}
+
+.results-page .brief-section h2 {
+    color: var(--brief-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.results-page .brief-section h3 {
+    color: var(--brief-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* SECTION SPACING */
+
+.results-page .brief-section > *:last-child {
+    margin-bottom: 0;
+}
+
+/* EDITABLE FIELDS */
+
+.results-page .brief-edit-field {
+    width: 100%;
+    border: 1px solid var(--brief-border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    background: #FCFBF9;
+    color: var(--brief-text);
+    font: inherit;
+    line-height: 1.7;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.results-page .brief-edit-field:focus {
+    border-color: var(--brief-primary);
+    box-shadow: 0 0 0 3px rgba(94, 71, 73, 0.08);
+}
+
+/* SUBTLE TRANSITIONS */
+
+.results-page .brief-section,
+.results-page .original-request {
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.results-page .brief-section:hover {
+    box-shadow: 0 12px 34px rgba(66, 47, 48, 0.065);
+}
+/* ==========================================
+   REQUIREMENT CARDS
+   ========================================== */
+
+.results-page .brief-item {
+    background: #FCFBF9;
+    border: 1px solid var(--brief-border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.results-page .brief-item:hover {
+    border-color: #D8CECA;
+    box-shadow: 0 5px 18px rgba(66, 47, 48, 0.045);
+}
+
+/* REQUIREMENT NAME */
+
+.results-page .brief-item .brief-edit-heading {
+    color: var(--brief-primary);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* FIELD LABELS */
+
+.results-page .brief-item label {
+    display: block;
+    color: var(--brief-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin: 15px 0 7px;
+}
+
+.results-page .brief-item label:first-child {
+    margin-top: 0;
+}
+
+/* FIELD CONTENT */
+
+.results-page .brief-item .brief-edit-field {
+    margin-bottom: 4px;
+}
+
+/* CLASSIFICATION LABEL */
+
+.results-page .brief-item > p {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+/* CONFIRMED */
+
+#briefConfirmed .brief-item {
+    border-left: 4px solid var(--brief-green);
+}
+
+#briefConfirmed .brief-item > p {
+    color: var(--brief-green);
+    background: var(--brief-green-bg);
+}
+
+/* UNCLEAR */
+
+#briefUnclear .brief-item {
+    border-left: 4px solid var(--brief-amber);
+}
+
+#briefUnclear .brief-item > p {
+    color: var(--brief-amber);
+    background: var(--brief-amber-bg);
+}
+
+/* MISSING */
+
+#briefMissing .brief-item {
+    border-left: 4px solid var(--brief-red);
+}
+
+#briefMissing .brief-item > p {
+    color: var(--brief-red);
+    background: var(--brief-red-bg);
+}
+
+/* EMPTY STATES */
+
+.results-page .client-responses-empty {
+    color: var(--brief-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 16px 0;
+}
+/* ==========================================
+   HORIZONTAL REQUIREMENT CARD GRID
+   ========================================== */
+
+/* CONFIRMED REQUIREMENTS */
+
+#briefConfirmed,
+#briefUnclear,
+#briefMissing {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+    align-items: stretch;
+}
+
+/* INDIVIDUAL REQUIREMENT BOX */
+
+#briefConfirmed .brief-item,
+#briefUnclear .brief-item,
+#briefMissing .brief-item {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* REQUIREMENT HEADING */
+
+#briefConfirmed .brief-edit-heading,
+#briefUnclear .brief-edit-heading,
+#briefMissing .brief-edit-heading {
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* REQUIREMENT CONTENT */
+
+#briefConfirmed .brief-item label,
+#briefUnclear .brief-item label,
+#briefMissing .brief-item label {
+    margin-top: 13px;
+}
+
+#briefConfirmed .brief-item .brief-edit-field,
+#briefUnclear .brief-item .brief-edit-field,
+#briefMissing .brief-item .brief-edit-field {
+    font-size: 13px;
+}
+
+/* EMPTY STATE */
+
+#briefConfirmed > p,
+#briefUnclear > p,
+#briefMissing > p {
+    grid-column: 1 / -1;
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+    #briefConfirmed,
+    #briefUnclear,
+    #briefMissing {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 580px) {
+    #briefConfirmed,
+    #briefUnclear,
+    #briefMissing {
+        grid-template-columns: 1fr;
+    }
+
+    #briefConfirmed .brief-item,
+    #briefUnclear .brief-item,
+    #briefMissing .brief-item {
+        padding: 18px;
+    }
+}
+/* ==========================================
+   CLARIFICATION QUESTIONS GRID
+   ========================================== */
+
+#briefQuestions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+    align-items: stretch;
+}
+
+#briefQuestions .brief-item {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 14px;
+    background: #FCFBF9;
+    border: 1px solid var(--brief-border);
+}
+
+#briefQuestions .brief-edit-heading {
+    color: var(--brief-primary);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#briefQuestions .brief-item label {
+    margin-top: 17px;
+}
+
+#briefQuestions .brief-item .brief-edit-field {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#briefQuestions > p {
+    grid-column: 1 / -1;
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+    #briefQuestions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 580px) {
+    #briefQuestions {
+        grid-template-columns: 1fr;
+    }
+
+    #briefQuestions .brief-item {
+        padding: 20px;
+    }
+}
+/* ==========================================
+   BRIEFREADY — WIDE LANDSCAPE CARD LAYOUT
+   ========================================== */
+
+/* REQUIREMENT SECTIONS */
+
+#briefConfirmed,
+#briefUnclear,
+#briefMissing,
+#briefQuestions,
+#briefDeliverables,
+#clientResponses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+    align-items: stretch;
+}
+
+/* REQUIREMENT AND DELIVERABLE CARDS */
+
+#briefConfirmed .brief-item,
+#briefUnclear .brief-item,
+#briefMissing .brief-item,
+#briefQuestions .brief-item,
+#briefDeliverables .brief-item {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 24px;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* WIDER CARD CONTENT */
+
+#briefConfirmed .brief-item .brief-edit-heading,
+#briefUnclear .brief-item .brief-edit-heading,
+#briefMissing .brief-item .brief-edit-heading,
+#briefQuestions .brief-item .brief-edit-heading,
+#briefDeliverables .brief-item .brief-edit-heading {
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* CLIENT RESPONSE CARDS */
+
+#clientResponses .client-response-card {
+    width: 100%;
+    min-width: 0;
+    padding: 25px;
+    margin: 0;
+    background: #FCFBF9;
+    border: 1px solid var(--brief-border);
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#clientResponses .client-response-card:hover {
+    border-color: #D8CECA;
+    box-shadow: 0 6px 20px rgba(66, 47, 48, 0.05);
+}
+
+#clientResponses .client-response-type {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: var(--brief-mint);
+    color: var(--brief-primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#clientResponses .client-response-question {
+    color: var(--brief-primary);
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+#clientResponses .client-response-answer {
+    color: var(--brief-text);
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+#clientResponses .client-response-date {
+    color: var(--brief-muted);
+    font-size: 11px;
+    margin-top: auto;
+}
+
+/* EMPTY STATES */
+
+#briefConfirmed > p,
+#briefUnclear > p,
+#briefMissing > p,
+#briefQuestions > p,
+#briefDeliverables > p,
+#clientResponses > p {
+    grid-column: 1 / -1;
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+    #briefConfirmed,
+    #briefUnclear,
+    #briefMissing,
+    #briefQuestions,
+    #briefDeliverables,
+    #clientResponses {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 580px) {
+    #briefConfirmed,
+    #briefUnclear,
+    #briefMissing,
+    #briefQuestions,
+    #briefDeliverables,
+    #clientResponses {
+        grid-template-columns: 1fr;
+    }
+
+    #briefConfirmed .brief-item,
+    #briefUnclear .brief-item,
+    #briefMissing .brief-item,
+    #briefQuestions .brief-item,
+    #briefDeliverables .brief-item,
+    #clientResponses .client-response-card {
+        padding: 20px;
+    }
+}
+/* ==========================================
+   VAGUE TERMS DETECTED
+   ========================================== */
+
+#briefVagueTerms .vague-term-brief-item {
+    background: #FCFBF9;
+    border: 1px solid var(--brief-border);
+    border-left: 4px solid var(--brief-amber);
+    border-radius: 12px;
+    padding: 23px 26px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#briefVagueTerms .vague-term-brief-item:hover {
+    border-color: #D8C9AD;
+    box-shadow: 0 6px 20px rgba(66, 47, 48, 0.05);
+}
+
+/* VAGUE TERM HEADING */
+
+#briefVagueTerms .vague-term-brief-item h3 {
+    color: var(--brief-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 19px;
+}
+
+/* CONTEXT AND EXPLANATION LABELS */
+
+#briefVagueTerms .vague-term-brief-item label {
+    display: block;
+    color: var(--brief-amber);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 16px 0 7px;
+}
+
+/* CONTEXT AND EXPLANATION TEXT */
+
+#briefVagueTerms .vague-term-brief-item p {
+    color: var(--brief-muted);
+    font-size: 13px;
+    line-height: 1.85;
+    margin-bottom: 8px;
+}
+
+/* EMPTY STATE */
+
+#briefVagueTerms > p {
+    color: var(--brief-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+/* ==========================================
+   DEVELOPER SUGGESTIONS
+   ========================================== */
+
+#briefDeveloperSuggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+    align-items: stretch;
+}
+
+#briefDeveloperSuggestions .developer-brief-item {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 26px;
+    background: #FAFCF9;
+    border: 1px solid #DFE9DC;
+    border-top: 4px solid #9BB99A;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* FEATURE NAME */
+
+#briefDeveloperSuggestions .brief-edit-heading {
+    color: var(--brief-primary);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* FIELD LABELS */
+
+#briefDeveloperSuggestions .developer-brief-item label {
+    display: block;
+    color: var(--brief-green);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    margin: 17px 0 8px;
+}
+
+/* FIELD CONTENT */
+
+#briefDeveloperSuggestions .developer-brief-item .brief-edit-field {
+    color: var(--brief-text);
+    font-size: 13px;
+    line-height: 1.8;
+    background: #FFFFFF;
+}
+
+/* OPTIONAL SUGGESTION NOTE */
+
+#briefDeveloperSuggestions .suggestion-optional-note {
+    color: var(--brief-green);
+    background: var(--brief-green-bg);
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 800px) {
+    #briefDeveloperSuggestions {
+        grid-template-columns: 1fr;
+    }
+}
