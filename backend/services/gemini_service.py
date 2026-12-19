@@ -39,13 +39,18 @@ brief_update_client = genai.Client(
     )
 )
 
+
 # ==========================================
 # RETRY CONFIGURATION
 # ==========================================
 
+# General retry configuration
 MAX_ATTEMPTS = 3
-
 RETRY_DELAYS = [2, 4]
+
+# Initial project analysis retry configuration
+ANALYSIS_MAX_ATTEMPTS = 4
+ANALYSIS_RETRY_DELAYS = [3, 6, 12]
 
 RETRYABLE_STATUS_CODES = {
     429,
@@ -803,11 +808,11 @@ generating a large number of requirements or suggestions.
     for model_name in models_to_try:
 
         logger.info(
-            "Attempting client-response brief update using %s",
+            "Attempting initial project analysis using %s",
             model_name
         )
 
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, ANALYSIS_MAX_ATTEMPTS + 1):
 
             try:
 
@@ -815,7 +820,7 @@ generating a large number of requirements or suggestions.
                     "Gemini model %s: attempt %s/%s",
                     model_name,
                     attempt,
-                    MAX_ATTEMPTS
+                    ANALYSIS_MAX_ATTEMPTS
                 )
 
                 response = client.models.generate_content(
@@ -830,32 +835,40 @@ generating a large number of requirements or suggestions.
 
                 if not response.parsed:
                     raise ValueError(
-                        "Gemini returned an empty brief update."
+                        "Gemini returned an empty project analysis."
                     )
+
+                logger.info(
+                    "Project analysis successfully generated using %s",
+                    model_name
+                )
 
                 return ProjectAnalysis.model_validate(
                     response.parsed
-                    )
+                )
 
             except Exception as error:
 
                 last_error = error
 
                 logger.exception(
-                    "Gemini brief update failed using %s.",
+                    "Project analysis failed using %s.",
                     model_name
                 )
 
                 if not is_retryable_error(error):
 
                     raise RuntimeError(
-                        "Gemini could not update the project brief."
+                        "Gemini could not analyse the project."
                     ) from error
 
-                if attempt < MAX_ATTEMPTS:
+                if attempt < ANALYSIS_MAX_ATTEMPTS:
 
-                    delay = RETRY_DELAYS[
-                        min(attempt - 1, len(RETRY_DELAYS) - 1)
+                    delay = ANALYSIS_RETRY_DELAYS[
+                        min(
+                            attempt - 1,
+                            len(ANALYSIS_RETRY_DELAYS) - 1
+                        )
                     ]
 
                     logger.warning(
@@ -879,6 +892,8 @@ generating a large number of requirements or suggestions.
         "Both Gemini models are temporarily unavailable. "
         "Please try again later."
     ) from last_error
+
+
 # ==========================================
 # UPDATE BRIEF USING CLIENT RESPONSES
 # ==========================================
@@ -1109,7 +1124,7 @@ Return the complete updated project brief
 using the required JSON schema.
 """
 
-        # ======================================
+    # ======================================
     # AUTOMATIC RETRY + MODEL FALLBACK
     # ======================================
 
@@ -1127,6 +1142,7 @@ using the required JSON schema.
             model_name
         )
 
+        # Preserve the existing one-attempt-per-model behavior.
         for attempt in range(1, 2):
 
             try:
@@ -1177,32 +1193,17 @@ using the required JSON schema.
                         "Gemini could not update the project brief."
                     ) from error
 
-                if attempt < 1:
+                logger.warning(
+                    "%s failed after all attempts.",
+                    model_name
+                )
 
-                    delay = 1
+                if model_index < len(models_to_try) - 1:
 
-                    logger.warning(
-                        "%s temporarily unavailable. "
-                        "Retrying in %s seconds.",
-                        model_name,
-                        delay
+                    logger.info(
+                        "Switching to fallback model: %s",
+                        models_to_try[model_index + 1]
                     )
-
-                    time.sleep(delay)
-
-                else:
-
-                    logger.warning(
-                        "%s failed after all attempts.",
-                        model_name
-                    )
-
-                    if model_index < len(models_to_try) - 1:
-
-                        logger.info(
-                            "Switching to fallback model: %s",
-                            models_to_try[model_index + 1]
-                        )
 
     raise RuntimeError(
         "Gemini models are temporarily unavailable. "
