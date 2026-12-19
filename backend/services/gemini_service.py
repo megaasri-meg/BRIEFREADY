@@ -823,7 +823,7 @@ generating a large number of requirements or suggestions.
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        response_schema=BriefUpdateResult,
+                        response_schema=ProjectAnalysis,
                         temperature=0.2
                     )
                 )
@@ -833,9 +833,9 @@ generating a large number of requirements or suggestions.
                         "Gemini returned an empty brief update."
                     )
 
-                return BriefUpdateResult.model_validate(
+                return ProjectAnalysis.model_validate(
                     response.parsed
-                )
+                    )
 
             except Exception as error:
 
